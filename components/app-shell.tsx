@@ -141,7 +141,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </button>
             <div className="notification-wrap">
               <button className="icon-button notification-button" aria-label="Notifications" aria-expanded={notificationsOpen} onClick={() => setNotificationsOpen((value) => !value)}><Bell size={18} /></button>
-              {notificationsOpen && <div className="notification-popover"><b>You’re all caught up</b><span>Studio reminders will appear here when you have orders and fittings underway.</span></div>}
+              {notificationsOpen && <div className="notification-popover"><b>Notifications</b><span>Studio reminders will appear here once they’re connected to your workspace.</span></div>}
             </div>
           </div>
         </header>
