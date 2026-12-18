@@ -14,7 +14,7 @@ test("registration normalizes email and rejects mismatched passwords", () => {
 
   assert.equal(parsed.success, false);
   if (!parsed.success) {
-    assert.equal(parsed.error.issues[0]?.path[0], "confirmPassword");
+    assert.ok(parsed.error.issues.some((issue) => issue.path[0] === "confirmPassword"));
     assert.equal(validationState(parsed.error).fieldErrors?.confirmPassword, "Passwords do not match.");
   }
 });

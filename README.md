@@ -39,6 +39,10 @@ service-role key in browser code or commit credentials.
 2. Apply the migrations in order:
    - `supabase/migrations/20261218000000_initial_tailorbook.sql`
    - `supabase/migrations/20261219000000_auth_and_tenant_hardening.sql`
+   If the project already has Auth users or business records, explicitly map
+   those existing accounts to the correct business membership before launch.
+   The provisioning trigger only creates a workspace for newly registered
+   accounts and does not guess ownership of existing records.
 3. In Supabase Authentication URL Configuration, set the Site URL to the
    deployed origin and add redirect URLs for
    `http://localhost:3000/auth/callback` and

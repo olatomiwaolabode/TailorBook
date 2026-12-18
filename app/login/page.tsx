@@ -4,7 +4,7 @@ import { LoginForm } from "@/components/auth/login-form";
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string | string[]; passwordUpdated?: string; verified?: string }>;
+  searchParams: Promise<{ next?: string | string[]; passwordUpdated?: string; verified?: string; authError?: string }>;
 }) {
   const params = await searchParams;
   const nextPath = typeof params.next === "string" ? params.next : "/dashboard";
