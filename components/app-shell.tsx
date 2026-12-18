@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Bell, ChevronDown, Command, LayoutDashboard, Menu, Moon, Package,
+  Bell, Command, LayoutDashboard, Menu, Moon, Package,
   Ruler, Scissors, Search, Settings, Sun, Users, X, CreditCard,
 } from "lucide-react";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";

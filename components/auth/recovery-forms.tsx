@@ -8,7 +8,7 @@ import {
   updatePasswordAction,
 } from "@/app/actions/auth";
 import { emptyAuthFormState } from "@/lib/auth/validation";
-import { ActionMessage, PasswordField, SubmitButton } from "./shared";
+import { ActionMessage, FieldError, PasswordField, SubmitButton } from "./shared";
 
 export function ResendVerificationForm() {
   const [state, formAction] = useActionState(resendVerificationAction, emptyAuthFormState);
@@ -18,7 +18,7 @@ export function ResendVerificationForm() {
       <h1>Check your inbox</h1>
       <p className="auth-subtitle">Use the link in your verification email to confirm your address and continue to onboarding.</p>
       <div className="auth-fields">
-        <div className="field"><label htmlFor="email">Email address</label><input id="email" name="email" type="email" autoComplete="email" required maxLength={254} /></div>
+        <div className="field"><label htmlFor="email">Email address</label><input id="email" name="email" type="email" autoComplete="email" required maxLength={254} aria-invalid={Boolean(state.fieldErrors?.email)} aria-describedby={state.fieldErrors?.email ? "email-error" : undefined} /><FieldError state={state} name="email" /></div>
       </div>
       <ActionMessage state={state} />
       <SubmitButton pendingText="Sending…">Resend verification email</SubmitButton>
@@ -35,7 +35,7 @@ export function ForgotPasswordForm() {
       <h1>Reset your password</h1>
       <p className="auth-subtitle">Enter your email and we’ll send a secure recovery link if an account matches.</p>
       <div className="auth-fields">
-        <div className="field"><label htmlFor="email">Email address</label><input id="email" name="email" type="email" autoComplete="email" required maxLength={254} aria-invalid={Boolean(state.fieldErrors?.email)} /></div>
+        <div className="field"><label htmlFor="email">Email address</label><input id="email" name="email" type="email" autoComplete="email" required maxLength={254} aria-invalid={Boolean(state.fieldErrors?.email)} aria-describedby={state.fieldErrors?.email ? "email-error" : undefined} /><FieldError state={state} name="email" /></div>
       </div>
       <ActionMessage state={state} />
       <SubmitButton pendingText="Sending…">Send recovery link</SubmitButton>

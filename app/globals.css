@@ -119,6 +119,10 @@ a { color: inherit; }
 .profile-chip { min-height: 56px; display: flex; align-items: center; gap: 10px; padding: 8px 4px 0; border-top: 1px solid var(--border); }
 .avatar { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--surface-variant); color: var(--foreground); font-size: 12px; font-weight: 500; }
 .profile-copy { flex: 1; display: grid; gap: 4px; }
+.profile-copy b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sign-out-form { display: grid; gap: 8px; padding-top: 8px; }
+.sign-out-form .auth-submit { width: 100%; margin-top: 0; }
+.sign-out-form .auth-message { margin: 0; font-size: 11px; }
 .quiet-icon { width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 10px; background: transparent; color: var(--muted); }
 .quiet-icon:hover { background: var(--surface-variant); color: var(--foreground); }
 .main-column { min-width: 0; }
@@ -248,6 +252,11 @@ td { height: 56px; padding: 0 16px; border-top: 1px solid var(--border); font-si
 .settings-sections { display: grid; gap: 16px; }
 .settings-footnote { display: flex; align-items: center; gap: 8px; padding: 4px; color: var(--muted); font-size: 12px; }
 .settings-footnote svg { color: var(--primary); }
+.security-row { display: flex; align-items: center; gap: 12px; }
+.security-icon { width: 36px; height: 36px; display: grid; place-items: center; flex: none; border-radius: 50%; background: var(--primary-soft); color: var(--primary); }
+.security-row > span:nth-child(2) { flex: 1; display: grid; gap: 4px; }
+.security-row b { font-size: 13px; font-weight: 500; }
+.security-row small { color: var(--muted); font-size: 12px; }
 .crumb-link { color: var(--primary); text-decoration: none; }
 .crumb-link:hover { text-decoration: underline; }
 .page-heading > div:first-child > .eyebrow:has(.crumb-link) { display: flex; align-items: center; gap: 4px; }
@@ -265,10 +274,24 @@ td { height: 56px; padding: 0 16px; border-top: 1px solid var(--border); font-si
 .auth-art::before,.auth-art-copy,.auth-art-bottom { display: none; }
 .auth-brand { padding: 0; }
 .auth-main { width: min(440px, 100%); padding: 36px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow-1); }
+.auth-main:has(.onboarding-form) { width: min(560px, 100%); }
 .auth-form { width: 100%; }
 .auth-form h1 { font-size: 24px; font-weight: 500; }
 .auth-subtitle { margin: 8px 0 24px; color: var(--muted); font-size: 14px; }
 .auth-fields { display: grid; gap: 16px; }
+.auth-fields .form-grid { gap: 12px; }
+.auth-fields input[aria-invalid="true"],.auth-fields select[aria-invalid="true"] { border-color: var(--error); }
+.field-error { color: var(--error); font-size: 12px; line-height: 1.4; }
+.password-input-wrap { position: relative; }
+.password-input-wrap input { padding-right: 48px; }
+.password-visibility { position: absolute; top: 50%; right: 4px; width: 36px; height: 36px; display: grid; place-items: center; transform: translateY(-50%); border: 0; border-radius: 8px; background: transparent; color: var(--muted); }
+.password-visibility:hover { background: var(--surface-variant); color: var(--foreground); }
+.auth-message { margin: 16px 0 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; line-height: 1.45; }
+.auth-message.error { border-color: var(--error); background: color-mix(in srgb, var(--error) 8%, var(--surface)); color: var(--error); }
+.auth-message.success { border-color: var(--success); background: color-mix(in srgb, var(--success) 8%, var(--surface)); color: var(--success); }
+.auth-inline-link { display: flex; justify-content: flex-end; margin-top: 12px; }
+.auth-inline-link a { color: var(--primary); font-size: 12px; font-weight: 500; text-decoration: none; }
+.auth-inline-link a:hover { text-decoration: underline; }
 .label-row { display: flex; align-items: center; justify-content: space-between; }
 .label-row a,.auth-footer a { color: var(--primary); font-size: 12px; font-weight: 500; text-decoration: none; }
 .label-row a:hover,.auth-footer a:hover { text-decoration: underline; }

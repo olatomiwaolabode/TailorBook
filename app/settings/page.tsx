@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AppLayout } from "@/components/app-layout";
 import { AccountSettingsForm } from "@/components/auth/account-settings-form";
-import { Building2, LockKeyhole, MapPin } from "lucide-react";
+import { Building2, KeyRound, LockKeyhole } from "lucide-react";
 import { requireUser } from "@/lib/auth/session";
 import { createReadOnlyClient } from "@/lib/supabase/server";
 
@@ -59,7 +59,7 @@ export default async function SettingsPage() {
           <section className="card form-section" id="security">
             <div className="form-section-heading"><div><h2>Account security</h2><p>Manage your sign-in credentials and active session.</p></div><LockKeyhole size={17} className="muted-icon" /></div>
             <div className="security-row">
-              <span className="security-icon"><MapPin size={17} /></span>
+              <span className="security-icon"><KeyRound size={17} /></span>
               <span><b>Password</b><small>Recovery link sent to your verified account email.</small></span>
               <Link className="button button-secondary" href="/forgot-password">Reset password</Link>
             </div>

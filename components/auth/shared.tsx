@@ -51,7 +51,15 @@ export function PasswordField({
   );
 }
 
-export function SubmitButton({ children, pendingText }: { children: React.ReactNode; pendingText: string }) {
+export function SubmitButton({
+  children,
+  pendingText,
+  variant = "primary",
+}: {
+  children: React.ReactNode;
+  pendingText: string;
+  variant?: "primary" | "secondary";
+}) {
   const { pending } = useFormStatus();
-  return <button type="submit" className="button button-primary auth-submit" disabled={pending}>{pending ? pendingText : children}</button>;
+  return <button type="submit" className={`button button-${variant} auth-submit`} disabled={pending}>{pending ? pendingText : children}</button>;
 }

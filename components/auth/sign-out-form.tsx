@@ -10,7 +10,7 @@ export function SignOutForm() {
   return (
     <form action={formAction} className="sign-out-form">
       {state.message && <ActionMessage state={state} />}
-      <SubmitButton pendingText="Signing out…">Sign out</SubmitButton>
+      <SubmitButton variant="secondary" pendingText="Signing out…">Sign out</SubmitButton>
     </form>
   );
 }
