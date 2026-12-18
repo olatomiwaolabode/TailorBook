@@ -1,20 +1,28 @@
 import Link from "next/link";
-import { Scissors } from "lucide-react";
+import { ArrowRight, Scissors, ShieldCheck } from "lucide-react";
 
 export default function LoginPage() {
   return (
-    <main style={{ minHeight: "100vh", display: "grid", placeItems: "center", padding: 20 }}>
-      <form className="card panel" style={{ width: "min(420px,100%)" }}>
-        <div className="brand" style={{ marginBottom: 20, padding: 0 }}><span className="brand-mark"><Scissors size={19} /></span><span className="brand-lockup"><span className="brand-name">aso atelier</span><span className="brand-caption">STUDIO MANAGEMENT</span></span></div>
-        <p className="eyebrow">Welcome back</p>
-        <h1>Sign in to your business</h1>
-        <div className="form-grid" style={{ gridTemplateColumns: "1fr", marginTop: 22 }}>
-          <div className="field"><label htmlFor="email">Email address</label><input id="email" type="email" required /></div>
-          <div className="field"><label htmlFor="password">Password</label><input id="password" type="password" required /></div>
-        </div>
-        <button type="submit" className="button button-primary" style={{ width: "100%", marginTop: 18 }}>Sign in</button>
-        <p style={{ textAlign: "center", margin: "14px 0 0", fontSize: 13 }}><Link href="/reset-password" style={{ color: "var(--primary)" }}>Forgot password?</Link></p>
-      </form>
+    <main className="auth-page">
+      <section className="auth-art">
+        <Link href="/dashboard" className="brand auth-brand"><span className="brand-mark"><Scissors size={19} /></span><span className="brand-lockup"><span className="brand-name">aso atelier</span><span className="brand-caption">STUDIO MANAGEMENT</span></span></Link>
+        <div className="auth-art-copy"><p className="hero-kicker">CRAFT, IN GOOD COMPANY</p><h1>For the hands that make something <em>beautiful.</em></h1><p>A little more space for the creativity, care and craft behind every piece.</p></div>
+        <div className="auth-art-bottom"><ShieldCheck size={15} /> A private workspace for your studio</div>
+      </section>
+      <section className="auth-main">
+        <form className="auth-form">
+          <p className="eyebrow">WELCOME BACK</p>
+          <h1>Sign in to your studio</h1>
+          <p className="auth-subtitle">Pick up where your craft left off.</p>
+          <div className="auth-fields">
+            <div className="field"><label htmlFor="email">Email address</label><input id="email" type="email" autoComplete="email" required placeholder="you@yourstudio.com" /></div>
+            <div className="field"><div className="label-row"><label htmlFor="password">Password</label><Link href="/reset-password">Forgot password?</Link></div><input id="password" type="password" autoComplete="current-password" required placeholder="Enter your password" /></div>
+          </div>
+          <button type="submit" className="button button-primary auth-submit">Sign in <ArrowRight size={15} /></button>
+          <p className="auth-privacy"><ShieldCheck size={14} /> Your studio information stays private.</p>
+        </form>
+        <p className="auth-footer">New to Aso Atelier? <Link href="/onboarding">Create your studio</Link></p>
+      </section>
     </main>
   );
 }
