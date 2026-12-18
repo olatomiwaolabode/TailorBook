@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Bell, ChevronDown, Command, LayoutDashboard, Menu, Moon, Package,
-  Plus, Ruler, Scissors, Search, Settings, Sun, Users, X, CreditCard,
+  Ruler, Scissors, Search, Settings, Sun, Users, X, CreditCard,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
@@ -36,6 +36,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [darkMode, setDarkMode] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [query, setQuery] = useState("");
 
   useEffect(() => {
@@ -58,6 +59,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       if (event.key === "Escape") {
         setSearchOpen(false);
         setMobileMenuOpen(false);
+        setNotificationsOpen(false);
       }
     }
     window.addEventListener("keydown", onKeyDown);
@@ -74,11 +76,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="app-shell">
       {mobileMenuOpen && <button className="drawer-backdrop" aria-label="Close navigation" onClick={() => setMobileMenuOpen(false)} />}
       <aside className={`sidebar ${mobileMenuOpen ? "sidebar-open" : ""}`} aria-label="Primary navigation">
-        <Link href="/dashboard" className="brand" aria-label="Aso Atelier home" onClick={() => setMobileMenuOpen(false)}>
-          <span className="brand-mark"><Scissors size={19} strokeWidth={1.8} /></span>
-          <span className="brand-lockup"><span className="brand-name">aso atelier</span><span className="brand-caption">STUDIO MANAGEMENT</span></span>
-          <button className="sidebar-close" aria-label="Close menu" onClick={(event) => { event.preventDefault(); setMobileMenuOpen(false); }}><X size={18} /></button>
-        </Link>
+        <div className="brand-row">
+          <Link href="/dashboard" className="brand" aria-label="Aso Atelier home" onClick={() => setMobileMenuOpen(false)}>
+            <span className="brand-mark"><Scissors size={19} strokeWidth={1.8} /></span>
+            <span className="brand-lockup"><span className="brand-name">aso atelier</span><span className="brand-caption">STUDIO MANAGEMENT</span></span>
+          </Link>
+          <button className="sidebar-close" aria-label="Close menu" onClick={() => setMobileMenuOpen(false)}><X size={18} /></button>
+        </div>
         <div className="nav-section-label">WORKSPACE</div>
         <nav className="nav-list">
           {navItems.map((item) => {
@@ -112,7 +116,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <button className="icon-button theme-toggle" aria-label={`Switch to ${darkMode ? "light" : "dark"} theme`} onClick={() => setDarkMode((value) => !value)}>
               {darkMode ? <Sun size={18} /> : <Moon size={18} />}
             </button>
-            <button className="icon-button notification-button" aria-label="Notifications"><Bell size={18} /><i /></button>
+            <div className="notification-wrap">
+              <button className="icon-button notification-button" aria-label="Notifications" aria-expanded={notificationsOpen} onClick={() => setNotificationsOpen((value) => !value)}><Bell size={18} /></button>
+              {notificationsOpen && <div className="notification-popover"><b>You’re all caught up</b><span>Studio reminders will appear here when you have orders and fittings underway.</span></div>}
+            </div>
           </div>
         </header>
         <main className="content" id="main-content">{children}</main>
