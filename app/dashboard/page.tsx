@@ -65,6 +65,10 @@ export default function DashboardPage() {
 
       <section className="dashboard-grid dashboard-lower">
         <article className="card panel">
+          <div className="panel-header"><div><p className="eyebrow">CLIENTS</p><h2>Recent clients</h2></div><Link href="/customers" className="text-link">View clients <ArrowRight size={14} /></Link></div>
+          <div className="compact-empty"><span className="compact-empty-icon"><Users size={18} /></span><span><b>No clients yet</b><small>Your newest client records will appear here.</small></span></div>
+        </article>
+        <article className="card panel">
           <div className="panel-header"><div><p className="eyebrow">RECENT WORK</p><h2>Recent orders</h2></div><Link href="/orders" className="text-link">View orders <ArrowRight size={14} /></Link></div>
           <div className="compact-empty"><span className="compact-empty-icon"><Clock3 size={18} /></span><span><b>No orders yet</b><small>Your latest orders will appear here.</small></span></div>
         </article>
