@@ -34,5 +34,5 @@ export async function AppLayout({ children }: { children: React.ReactNode }) {
   if (!business?.onboarding_completed_at) redirect("/onboarding");
 
   const displayName = profile?.display_name || metadataText(user.user_metadata?.display_name) || "Studio owner";
-  return <AppShell userName={displayName} businessName={business.name} email={user.email ?? ""}>{children}</AppShell>;
+  return <AppShell userName={displayName} businessName={business.name}>{children}</AppShell>;
 }

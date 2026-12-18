@@ -62,8 +62,9 @@ export const emptyAuthFormState: AuthFormState = {
 
 export function validationState(error: z.ZodError): AuthFormState {
   const fieldErrors: Record<string, string> = {};
-  for (const [field, messages] of Object.entries(error.flatten().fieldErrors)) {
-    if (messages?.[0]) fieldErrors[field] = messages[0];
+  for (const issue of error.issues) {
+    const field = issue.path[0];
+    if (typeof field === "string" && !fieldErrors[field]) fieldErrors[field] = issue.message;
   }
   return { status: "error", message: "Review the highlighted fields.", fieldErrors };
 }
