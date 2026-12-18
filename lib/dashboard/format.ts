@@ -1,11 +1,11 @@
-export function formatDashboardDate(value: string, timeZone: string) {
+export function formatDashboardDate(value: string) {
   const [year, month, day] = value.split("-").map(Number);
   const date = new Date(Date.UTC(year, month - 1, day, 12));
   return new Intl.DateTimeFormat("en-NG", {
     day: "numeric",
     month: "long",
     year: "numeric",
-    timeZone,
+    timeZone: "UTC",
   }).format(date);
 }
 
