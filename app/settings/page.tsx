@@ -1,38 +1,72 @@
-import { AppShell } from "@/components/app-shell";
-import { Building2, MapPin, Ruler, Settings2 } from "lucide-react";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { AppLayout } from "@/components/app-layout";
+import { AccountSettingsForm } from "@/components/auth/account-settings-form";
+import { Building2, LockKeyhole, MapPin } from "lucide-react";
+import { requireUser } from "@/lib/auth/session";
+import { createReadOnlyClient } from "@/lib/supabase/server";
 
-export default function SettingsPage() {
+export default async function SettingsPage() {
+  const user = await requireUser();
+  const supabase = await createReadOnlyClient();
+  const { data: membership, error: membershipError } = await supabase
+    .from("business_memberships")
+    .select("business_id")
+    .eq("user_id", user.id)
+    .eq("is_active", true)
+    .maybeSingle();
+
+  if (membershipError) {
+    console.error("Could not load settings membership", { code: membershipError.code });
+    throw new Error("Your studio workspace could not be loaded.");
+  }
+  if (!membership?.business_id) throw new Error("Your account is not linked to an active studio workspace.");
+
+  const [{ data: business, error: businessError }, { data: profile, error: profileError }] = await Promise.all([
+    supabase.from("businesses").select("name, owner_name, phone, address, city, state, category, measurement_unit").eq("id", membership.business_id).maybeSingle(),
+    supabase.from("user_profiles").select("display_name, phone").eq("id", user.id).maybeSingle(),
+  ]);
+  if (businessError || profileError) {
+    console.error("Could not load settings profile", { code: businessError?.code ?? profileError?.code });
+    throw new Error("Your studio settings could not be loaded.");
+  }
+  if (!business) redirect("/onboarding");
+
+  const measurementUnit = business.measurement_unit === "cm" ? "cm" : "in";
+
   return (
-    <AppShell>
+    <AppLayout>
       <div className="page-heading"><div><p className="eyebrow">MAKE IT YOURS</p><h1>Studio settings</h1></div></div>
       <section className="settings-layout">
-        <aside className="settings-nav card">
+        <aside className="settings-nav card" aria-label="Settings sections">
           <a className="settings-nav-item active" href="#business"><Building2 size={16} /> Business profile</a>
-          <a className="settings-nav-item" href="#preferences"><Settings2 size={16} /> Preferences</a>
+          <a className="settings-nav-item" href="#security"><LockKeyhole size={16} /> Account security</a>
         </aside>
         <div className="settings-sections">
-          <form className="card form-section" id="business">
-            <div className="form-section-heading"><div><h2>Business profile</h2><p>The details clients see on their studio documents.</p></div><Building2 size={17} className="muted-icon" /></div>
-            <div className="form-grid">
-              <div className="field"><label htmlFor="business">Business name</label><input id="business" placeholder="Your studio name" /></div>
-              <div className="field"><label htmlFor="owner">Owner name</label><input id="owner" placeholder="Your name" /></div>
-              <div className="field"><label htmlFor="phone">Business phone</label><input id="phone" type="tel" placeholder="+234" /></div>
-              <div className="field"><label htmlFor="email">Business email</label><input id="email" type="email" placeholder="studio@example.com" /></div>
+          <AccountSettingsForm
+            email={user.email ?? ""}
+            initialValues={{
+              businessName: business.name,
+              ownerName: profile?.display_name || business.owner_name,
+              phone: profile?.phone || business.phone || "",
+              address: business.address || "",
+              city: business.city || "",
+              state: business.state || "",
+              category: business.category || "",
+              measurementUnit,
+            }}
+          />
+          <section className="card form-section" id="security">
+            <div className="form-section-heading"><div><h2>Account security</h2><p>Manage your sign-in credentials and active session.</p></div><LockKeyhole size={17} className="muted-icon" /></div>
+            <div className="security-row">
+              <span className="security-icon"><MapPin size={17} /></span>
+              <span><b>Password</b><small>Recovery link sent to your verified account email.</small></span>
+              <Link className="button button-secondary" href="/forgot-password">Reset password</Link>
             </div>
-          </form>
-          <form className="card form-section" id="preferences">
-            <div className="form-section-heading"><div><h2>Regional preferences</h2><p>Set the defaults that feel natural to your studio.</p></div><MapPin size={17} className="muted-icon" /></div>
-            <div className="form-grid">
-              <div className="field"><label htmlFor="currency">Currency</label><select id="currency"><option>Nigerian Naira (₦)</option></select></div>
-              <div className="field"><label htmlFor="timezone">Timezone</label><select id="timezone"><option>Africa/Lagos</option></select></div>
-              <div className="field"><label htmlFor="measurement">Measurement unit</label><select id="measurement"><option>Inches</option><option>Centimetres</option></select></div>
-              <div className="field"><label htmlFor="state">State</label><input id="state" placeholder="e.g. Lagos" /></div>
-            </div>
-            <div className="form-actions"><button type="submit" className="button button-primary">Save preferences</button></div>
-          </form>
-          <div className="settings-footnote"><Ruler size={15} /><span>Each measurement session can use its own unit, regardless of your default preference.</span></div>
+          </section>
+          <p className="settings-footnote">Account deletion and data-retention controls are not enabled until workspace ownership and retention rules are defined.</p>
         </div>
       </section>
-    </AppShell>
+    </AppLayout>
   );
 }
