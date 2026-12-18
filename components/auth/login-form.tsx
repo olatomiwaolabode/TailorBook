@@ -6,7 +6,7 @@ import { loginAction } from "@/app/actions/auth";
 import { emptyAuthFormState } from "@/lib/auth/validation";
 import { ActionMessage, FieldError, PasswordField, SubmitButton } from "./shared";
 
-export function LoginForm({ nextPath }: { nextPath: string }) {
+export function LoginForm({ nextPath, notice }: { nextPath: string; notice?: string }) {
   const [state, formAction] = useActionState(loginAction, emptyAuthFormState);
 
   return (
@@ -15,6 +15,7 @@ export function LoginForm({ nextPath }: { nextPath: string }) {
       <p className="eyebrow">WELCOME BACK</p>
       <h1>Sign in to your studio</h1>
       <p className="auth-subtitle">Pick up where your craft left off.</p>
+      {notice && <p className="auth-message success" role="status">{notice}</p>}
       <div className="auth-fields">
         <div className="field">
           <label htmlFor="email">Email address</label>
