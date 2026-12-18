@@ -110,6 +110,279 @@ create index measurements_business_customer_taken_idx
 create index activity_business_entity_created_idx
   on public.activity_logs (business_id, entity_type, entity_id, created_at desc);
 
+create or replace function public.seed_measurement_fields()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  insert into public.measurement_field_definitions (business_id, name, category, sort_order)
+  values
+    (new.id, 'Neck', 'Upper body', 10),
+    (new.id, 'Shoulder', 'Upper body', 20),
+    (new.id, 'Chest', 'Upper body', 30),
+    (new.id, 'Bust', 'Upper body', 40),
+    (new.id, 'Underbust', 'Upper body', 50),
+    (new.id, 'Waist', 'Upper body', 60),
+    (new.id, 'Sleeve length', 'Upper body', 70),
+    (new.id, 'Blouse length', 'Upper body', 80),
+    (new.id, 'Shirt length', 'Upper body', 90),
+    (new.id, 'Hip', 'Lower body', 10),
+    (new.id, 'Thigh', 'Lower body', 20),
+    (new.id, 'Knee', 'Lower body', 30),
+    (new.id, 'Calf', 'Lower body', 40),
+    (new.id, 'Ankle', 'Lower body', 50),
+    (new.id, 'Trouser length', 'Lower body', 60),
+    (new.id, 'Inseam', 'Lower body', 70),
+    (new.id, 'Rise', 'Lower body', 80),
+    (new.id, 'Agbada length', 'Traditional clothing', 10),
+    (new.id, 'Kaftan length', 'Traditional clothing', 20),
+    (new.id, 'Senator wear length', 'Traditional clothing', 30),
+    (new.id, 'Buba length', 'Traditional clothing', 40),
+    (new.id, 'Iro length', 'Traditional clothing', 50),
+    (new.id, 'Wrapper length', 'Traditional clothing', 60),
+    (new.id, 'Gown length', 'Traditional clothing', 70),
+    (new.id, 'Cap measurement', 'Traditional clothing', 80)
+  on conflict (business_id, name) do nothing;
+  return new;
+end;
+$$;
+
+create trigger businesses_seed_measurement_fields
+  after insert on public.businesses
+  for each row execute function public.seed_measurement_fields();
+
+insert into public.measurement_field_definitions (business_id, name, category, sort_order)
+select b.id, fields.name, fields.category, fields.sort_order
+from public.businesses as b
+cross join (
+  values
+    ('Neck', 'Upper body', 10),
+    ('Shoulder', 'Upper body', 20),
+    ('Chest', 'Upper body', 30),
+    ('Bust', 'Upper body', 40),
+    ('Underbust', 'Upper body', 50),
+    ('Waist', 'Upper body', 60),
+    ('Sleeve length', 'Upper body', 70),
+    ('Blouse length', 'Upper body', 80),
+    ('Shirt length', 'Upper body', 90),
+    ('Hip', 'Lower body', 10),
+    ('Thigh', 'Lower body', 20),
+    ('Knee', 'Lower body', 30),
+    ('Calf', 'Lower body', 40),
+    ('Ankle', 'Lower body', 50),
+    ('Trouser length', 'Lower body', 60),
+    ('Inseam', 'Lower body', 70),
+    ('Rise', 'Lower body', 80),
+    ('Agbada length', 'Traditional clothing', 10),
+    ('Kaftan length', 'Traditional clothing', 20),
+    ('Senator wear length', 'Traditional clothing', 30),
+    ('Buba length', 'Traditional clothing', 40),
+    ('Iro length', 'Traditional clothing', 50),
+    ('Wrapper length', 'Traditional clothing', 60),
+    ('Gown length', 'Traditional clothing', 70),
+    ('Cap measurement', 'Traditional clothing', 80)
+) as fields(name, category, sort_order)
+on conflict (business_id, name) do nothing;
+
+create or replace function public.generate_order_number()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_number text;
+begin
+  if nullif(btrim(new.order_number), '') is not null then
+    return new;
+  end if;
+
+  loop
+    v_number := 'ORD-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 8));
+    exit when not exists (
+      select 1
+      from public.orders as o
+      where o.business_id = new.business_id
+        and o.order_number = v_number
+    );
+  end loop;
+
+  new.order_number := v_number;
+  return new;
+end;
+$$;
+
+create trigger orders_generate_order_number
+  before insert on public.orders
+  for each row execute function public.generate_order_number();
+
+create or replace function public.create_measurement_session(
+  p_customer_id uuid,
+  p_name text,
+  p_garment_type text,
+  p_unit text,
+  p_notes text,
+  p_measurements jsonb
+)
+returns uuid
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+declare
+  v_business_id uuid;
+  v_profile_id uuid;
+  v_item jsonb;
+  v_field_id uuid;
+  v_value numeric;
+begin
+  select c.business_id into v_business_id
+  from public.customers as c
+  where c.id = p_customer_id
+    and not c.is_archived
+    and c.business_id in (select public.current_business_ids());
+
+  if v_business_id is null then
+    raise exception 'Customer is not available in your studio.' using errcode = 'P0002';
+  end if;
+  if char_length(btrim(p_name)) not between 1 and 120 then
+    raise exception 'Measurement profile name is invalid.' using errcode = '22023';
+  end if;
+  if p_unit not in ('in', 'cm') then
+    raise exception 'Measurement unit is invalid.' using errcode = '22023';
+  end if;
+  if jsonb_typeof(coalesce(p_measurements, '[]'::jsonb)) <> 'array' then
+    raise exception 'Measurement values are invalid.' using errcode = '22023';
+  end if;
+
+  insert into public.measurement_profiles (
+    business_id, customer_id, name, garment_type, unit, notes, taken_by
+  )
+  values (
+    v_business_id,
+    p_customer_id,
+    btrim(p_name),
+    nullif(btrim(p_garment_type), ''),
+    p_unit,
+    nullif(btrim(p_notes), ''),
+    (select auth.uid())
+  )
+  returning id into v_profile_id;
+
+  for v_item in select value from jsonb_array_elements(coalesce(p_measurements, '[]'::jsonb))
+  loop
+    v_field_id := (v_item ->> 'fieldId')::uuid;
+    v_value := (v_item ->> 'value')::numeric;
+    if v_value < 0 or v_value > 99999999.99 then
+      raise exception 'Measurement value is outside the allowed range.' using errcode = '22023';
+    end if;
+    if not exists (
+      select 1
+      from public.measurement_field_definitions as f
+      where f.id = v_field_id and f.business_id = v_business_id
+    ) then
+      raise exception 'Measurement field is not available in your studio.' using errcode = '23503';
+    end if;
+
+    insert into public.measurement_values (business_id, profile_id, field_id, value, unit)
+    values (v_business_id, v_profile_id, v_field_id, v_value, p_unit);
+  end loop;
+
+  return v_profile_id;
+end;
+$$;
+
+grant execute on function public.create_measurement_session(uuid, text, text, text, text, jsonb) to authenticated;
+
+create or replace function public.create_customer_order(
+  p_customer_id uuid,
+  p_description text,
+  p_quantity integer,
+  p_unit_price_minor bigint,
+  p_expected_delivery_date date,
+  p_fabric_description text,
+  p_special_instructions text,
+  p_deposit_minor bigint,
+  p_payment_method text
+)
+returns uuid
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+declare
+  v_business_id uuid;
+  v_order_id uuid;
+  v_order_total bigint;
+begin
+  select c.business_id into v_business_id
+  from public.customers as c
+  where c.id = p_customer_id
+    and not c.is_archived
+    and c.business_id in (select public.current_business_ids());
+
+  if v_business_id is null then
+    raise exception 'Customer is not available in your studio.' using errcode = 'P0002';
+  end if;
+  if char_length(btrim(p_description)) not between 1 and 240 then
+    raise exception 'Garment description is invalid.' using errcode = '22023';
+  end if;
+  if p_quantity not between 1 and 1000 or p_unit_price_minor < 0 then
+    raise exception 'Order quantity or price is invalid.' using errcode = '22023';
+  end if;
+  v_order_total := p_quantity::bigint * p_unit_price_minor;
+  if p_deposit_minor < 0 or p_deposit_minor > v_order_total then
+    raise exception 'Deposit must not exceed the order total.' using errcode = '22023';
+  end if;
+
+  insert into public.orders (
+    business_id,
+    customer_id,
+    order_number,
+    status,
+    expected_delivery_date,
+    fabric_description,
+    special_instructions,
+    total_minor
+  )
+  values (
+    v_business_id,
+    p_customer_id,
+    '',
+    'Enquiry',
+    p_expected_delivery_date,
+    nullif(btrim(p_fabric_description), ''),
+    nullif(btrim(p_special_instructions), ''),
+    v_order_total
+  )
+  returning id into v_order_id;
+
+  insert into public.order_items (business_id, order_id, description, quantity, unit_price_minor)
+  values (v_business_id, v_order_id, btrim(p_description), p_quantity, p_unit_price_minor);
+
+  insert into public.order_status_history (business_id, order_id, status, changed_by)
+  values (v_business_id, v_order_id, 'Enquiry', (select auth.uid()));
+
+  if p_deposit_minor > 0 then
+    insert into public.payments (
+      business_id, customer_id, order_id, amount_minor, method, status, recorded_by
+    )
+    values (
+      v_business_id, p_customer_id, v_order_id, p_deposit_minor,
+      coalesce(nullif(btrim(p_payment_method), ''), 'Other'),
+      'Recorded',
+      (select auth.uid())
+    );
+  end if;
+
+  return v_order_id;
+end;
+$$;
+
+grant execute on function public.create_customer_order(uuid, text, integer, bigint, date, text, text, bigint, text) to authenticated;
+
 alter table public.customer_notes enable row level security;
 alter table public.customer_reminders enable row level security;
 alter table public.customer_style_entries enable row level security;
