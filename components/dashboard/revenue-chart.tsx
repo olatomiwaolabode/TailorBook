@@ -121,7 +121,7 @@ export function RevenueChart({
               tickFormatter={formatCompactNaira}
             />
             <Tooltip
-              content={<RevenueTooltip />}
+              content={(props) => <RevenueTooltip {...props} />}
               cursor={{ stroke: "var(--border)", strokeDasharray: "3 4" }}
               isAnimationActive="auto"
             />
