@@ -1,21 +1,17 @@
 # Aso Atelier
 
-A considered workspace for Nigerian fashion studios to manage clients, measurements, orders and payments.
+A workspace for tailoring studios to manage clients, measurements, orders and payments.
 
-## Current foundation
+## Stack
 
-- Next.js App Router and strict TypeScript
-- Responsive Tailwind CSS design system with light and dark themes
-- Client, order, measurement, payment, inventory and settings surfaces
-- Nigerian Naira, Africa/Lagos and inch/centimetre conventions
-- Minor-unit money calculation helpers
-- Supabase authentication-ready browser and server clients
-- PostgreSQL tenant schema and row-level security migration
-- Responsive studio navigation and keyboard-friendly page search
+- Next.js App Router, React and strict TypeScript
+- Supabase Auth with server-side sessions and HTTP-only cookies
+- PostgreSQL tenant schema with row-level security
+- Responsive Material Design 3-inspired interface with light and dark themes
 
-The current interface is a design and application foundation. Business workflows
-are not connected to a live Supabase project yet; dashboard values therefore
-remain intentionally unpopulated rather than showing invented activity.
+The workspace pages are currently a UI foundation; customer, order, measurement,
+payment and inventory records are not yet connected to a live Supabase project.
+The dashboard intentionally does not display invented business data.
 
 ## Local setup
 
@@ -25,8 +21,47 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Configure the Supabase URL and publishable key in `.env.local`. Apply
-`supabase/migrations/20261218000000_initial_tailorbook.sql` in the Supabase SQL
-editor before enabling production data flows.
+Set these values in `.env.local`:
 
-The Supabase service-role key must never be placed in browser code.
+- `NEXT_PUBLIC_SUPABASE_URL`: the Supabase project URL.
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: the project's publishable/anon key.
+- `NEXT_PUBLIC_SITE_URL`: the canonical app origin, such as `http://localhost:3000`.
+
+No Supabase service-role key is used or needed by the app. Never expose a
+service-role key in browser code or commit credentials.
+
+## Supabase setup
+
+1. Back up any existing database and inspect existing records for
+   cross-business relationships before applying the tenant-hardening migration;
+   it validates composite foreign keys and intentionally fails rather than
+   silently correcting inconsistent data.
+2. Apply the migrations in order:
+   - `supabase/migrations/20261218000000_initial_tailorbook.sql`
+   - `supabase/migrations/20261219000000_auth_and_tenant_hardening.sql`
+3. In Supabase Authentication URL Configuration, set the Site URL to the
+   deployed origin and add redirect URLs for
+   `http://localhost:3000/auth/callback` and
+   `https://<your-production-domain>/auth/callback`.
+4. Enable email confirmation for the email provider and configure SMTP for
+   reliable production delivery. The verification and recovery links return
+   through `/auth/callback`.
+5. In each deployment environment, set `NEXT_PUBLIC_SITE_URL` to that exact
+   environment's canonical origin. Do not use the production URL for local
+   development.
+
+New signups create their profile, business, Owner role and membership in one
+database trigger transaction. Account deletion is intentionally not exposed
+until data-retention and workspace-ownership-transfer rules are decided.
+
+## Validation
+
+```bash
+npm run lint
+npm test
+npm run build
+```
+
+The database migration and RLS policies still need to be applied and tested
+against the user's Supabase project; those remote operations are not run from
+this repository checkout.

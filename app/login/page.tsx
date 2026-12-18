@@ -12,6 +12,8 @@ export default async function LoginPage({
     ? "Your password was updated. Sign in with your new password."
     : params.verified === "1"
       ? "Your email is verified. Sign in to continue."
+      : params.authError === "callback"
+        ? "That authentication link is invalid or has expired. Request a new email and try again."
       : undefined;
 
   return (
