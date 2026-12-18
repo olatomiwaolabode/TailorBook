@@ -1,6 +1,6 @@
 # Aso Atelier
 
-A workspace for tailoring studios to manage clients, measurements, orders and payments.
+A workspace for tailoring studios to manage customers, measurements, orders and payments.
 
 ## Stack
 
@@ -9,9 +9,10 @@ A workspace for tailoring studios to manage clients, measurements, orders and pa
 - PostgreSQL tenant schema with row-level security
 - Responsive Material Design 3-inspired interface with light and dark themes
 
-The workspace pages are currently a UI foundation; customer, order, measurement,
-payment and inventory records are not yet connected to a live Supabase project.
-The dashboard intentionally does not display invented business data.
+Customer records, customer history, and order, measurement and payment creation
+use tenant-scoped Supabase data. The dashboard and some operational list pages
+remain a UI foundation; they intentionally do not display invented business
+data.
 
 ## Local setup
 
@@ -39,6 +40,12 @@ service-role key in browser code or commit credentials.
 2. Apply the migrations in order:
    - `supabase/migrations/20261218000000_initial_tailorbook.sql`
    - `supabase/migrations/20261219000000_auth_and_tenant_hardening.sql`
+   - `supabase/migrations/20261219010000_customer_management.sql`
+   The customer-management migration adds customer history tables, the private
+   `customer-assets` storage bucket, tenant-scoped customer directory view, and
+   transactional order/measurement creation functions. Back up the database
+   before applying it, and verify the resulting policies and functions in a
+   non-production project first.
    If the project already has Auth users or business records, explicitly map
    those existing accounts to the correct business membership before launch.
    The provisioning trigger only creates a workspace for newly registered

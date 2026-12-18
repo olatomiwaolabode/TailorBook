@@ -1,3 +1,14 @@
+const MAX_MINOR_UNITS = BigInt("9223372036854775807");
+
+export function parseNairaToMinor(value: string): string | null {
+  const normalized = value.trim();
+  if (!/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?$/.test(normalized)) return null;
+
+  const [whole, fraction = ""] = normalized.replaceAll(",", "").split(".");
+  const amount = BigInt(whole) * BigInt(100) + BigInt(fraction.padEnd(2, "0"));
+  return amount <= MAX_MINOR_UNITS ? amount.toString() : null;
+}
+
 export function calculateOutstanding(
   totalMinor: number,
   confirmedPaymentsMinor: number,

@@ -4,6 +4,7 @@ import { csvCell, minorUnitsToDecimal, parseCustomerCsv } from "../lib/customers
 import { formatNairaMinor } from "../lib/customers/format";
 import { normalizePhoneNumber } from "../lib/customers/phone";
 import { localDateTimeToUtc, localMonthStartToUtc } from "../lib/customers/time";
+import { parseNairaToMinor } from "../lib/money";
 
 test("normalizes Nigerian local and international numbers", () => {
   assert.equal(normalizePhoneNumber("0803 123 4567"), "+2348031234567");
@@ -33,4 +34,12 @@ test("CSV output neutralizes spreadsheet formulas and formats monetary values", 
   assert.equal(csvCell('=HYPERLINK("https://example.test")'), '"\'=HYPERLINK(""https://example.test"")"');
   assert.equal(minorUnitsToDecimal("123450"), "1234.50");
   assert.equal(formatNairaMinor("123450"), "₦1,234.50");
+});
+
+test("parses Naira amounts exactly into bounded minor units", () => {
+  assert.equal(parseNairaToMinor("1,234.5"), "123450");
+  assert.equal(parseNairaToMinor("0.09"), "9");
+  assert.equal(parseNairaToMinor("1,23"), null);
+  assert.equal(parseNairaToMinor("-1.00"), null);
+  assert.equal(parseNairaToMinor("92233720368547759"), null);
 });

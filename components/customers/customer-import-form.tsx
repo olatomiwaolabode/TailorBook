@@ -128,7 +128,7 @@ export function CustomerImportForm() {
             <div className="form-grid">
               {fields.map((field) => (
                 <div className="field" key={field.key}>
-                  <label htmlFor={`map-${field.key}`}>{field.label}{field.required && <span className="required-mark"> *</span>}</label>
+                  <label htmlFor={`map-${field.key}`}>{field.label}{"required" in field && field.required && <span className="required-mark"> *</span>}</label>
                   <select
                     id={`map-${field.key}`}
                     value={mapping[field.key]}

@@ -5,7 +5,11 @@ import { useFormStatus } from "react-dom";
 import { Eye, EyeOff } from "lucide-react";
 import type { AuthFormState } from "@/lib/auth/validation";
 
-export function ActionMessage({ state }: { state: AuthFormState }) {
+export function ActionMessage({
+  state,
+}: {
+  state: { status: "idle" | "success" | "warning" | "error"; message: string };
+}) {
   if (!state.message) return null;
   return <p className={`auth-message ${state.status}`} role={state.status === "error" ? "alert" : "status"}>{state.message}</p>;
 }

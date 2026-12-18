@@ -56,6 +56,7 @@ const routeNames: Record<string, string> = {
   "/dashboard": "Overview",
   "/customers": "Customers",
   "/customers/new": "New customer",
+  "/customers/import": "Import customers",
   "/orders": "Orders",
   "/orders/new": "New order",
   "/measurements": "Measurements",

@@ -15,7 +15,6 @@ import { z } from "zod";
 import { customerRowsFingerprint } from "@/lib/customers/csv";
 import { localDateTimeToUtc } from "@/lib/customers/time";
 import { inspectCustomerImage } from "@/lib/customers/images";
-import { createClient } from "@/lib/supabase/server";
 import {
   getCustomerActionContext as getActionContext,
   isCustomerActionState as isActionState,
@@ -159,92 +158,6 @@ export async function createCustomerAction(
     };
   }
 
-  export async function importCustomersAction(
-    _previousState: CustomerActionState,
-    formData: FormData,
-  ): Promise<CustomerActionState> {
-    const rawRows = formData.get("rows");
-    if (typeof rawRows !== "string" || rawRows.length < 2 || rawRows.length > 2_000_000) {
-      return { status: "error", message: "Choose a CSV with up to 500 customer records." };
-    }
-
-    let candidateRows: unknown;
-    try {
-      candidateRows = JSON.parse(rawRows);
-    } catch {
-      return { status: "error", message: "The import preview is invalid. Select the CSV file again." };
-    }
-
-    const parsedRows = z.array(customerSchema).min(1).max(500).safeParse(candidateRows);
-    if (!parsedRows.success) {
-      const firstIssue = parsedRows.error.issues[0];
-      const rowNumber = typeof firstIssue?.path[0] === "number" ? firstIssue.path[0] + 1 : 1;
-      return { status: "error", message: `Check CSV row ${rowNumber}: ${firstIssue?.message ?? "invalid customer data"}.` };
-    }
-
-    const context = await getActionContext();
-    if (isActionState(context)) return context;
-
-    const phones = [...new Set(parsedRows.data.map((row) => row.phone))];
-    const emails = [...new Set(parsedRows.data.map((row) => row.email).filter((email): email is string => Boolean(email)))];
-    const fingerprint = customerRowsFingerprint(parsedRows.data);
-    const [phoneResult, emailResult] = await Promise.all([
-      context.supabase.from("customers").select("phone").eq("business_id", context.businessId).in("phone", phones),
-      emails.length
-        ? context.supabase.from("customers").select("email").eq("business_id", context.businessId).in("email", emails)
-        : Promise.resolve({ data: [], error: null }),
-    ]);
-    const duplicateQueryError = phoneResult.error ?? emailResult.error;
-    if (duplicateQueryError) {
-      console.error("Customer import duplicate check failed", { code: duplicateQueryError.code });
-      return { status: "error", message: "We couldn’t check imported records for duplicates." };
-    }
-
-    const existingPhones = new Set((phoneResult.data ?? []).map((customer) => customer.phone));
-    const existingEmails = new Set((emailResult.data ?? []).map((customer) => customer.email?.toLowerCase()));
-    const seenPhones = new Set<string>();
-    const seenEmails = new Set<string>();
-    const duplicateRows: number[] = [];
-    parsedRows.data.forEach((row, index) => {
-      const email = row.email?.toLowerCase() || "";
-      if (
-        existingPhones.has(row.phone)
-        || (email && existingEmails.has(email))
-        || seenPhones.has(row.phone)
-        || (email && seenEmails.has(email))
-      ) duplicateRows.push(index + 2);
-      seenPhones.add(row.phone);
-      if (email) seenEmails.add(email);
-    });
-    if (duplicateRows.length && formData.get("duplicateFingerprint") !== fingerprint) {
-      return {
-        status: "warning",
-        message: "Some rows match existing customers or repeat within this file. Confirm to import those rows as separate customer records.",
-        duplicateRows,
-        values: { fingerprint },
-      };
-    }
-
-    const { error } = await context.supabase.from("customers").insert(parsedRows.data.map((row) => ({
-      business_id: context.businessId,
-      full_name: row.fullName,
-      phone: row.phone,
-      email: row.email || null,
-      address: row.address || null,
-      state: row.state || null,
-      city: row.city || null,
-      notes: row.notes || null,
-      preferred_contact_method: row.preferredContactMethod,
-    })));
-    if (error) {
-      console.error("Customer CSV import failed", { code: error.code });
-      return { status: "error", message: "We couldn’t import these customers. No records were added." };
-    }
-
-    revalidatePath("/customers");
-    return { status: "success", message: `${parsedRows.data.length} customers imported.` };
-  }
-
   const { data, error } = await context.supabase
     .from("customers")
     .insert({
@@ -268,6 +181,92 @@ export async function createCustomerAction(
 
   revalidatePath("/customers");
   redirect(`/customers/${data.id}`);
+}
+
+export async function importCustomersAction(
+  _previousState: CustomerActionState,
+  formData: FormData,
+): Promise<CustomerActionState> {
+  const rawRows = formData.get("rows");
+  if (typeof rawRows !== "string" || rawRows.length < 2 || rawRows.length > 2_000_000) {
+    return { status: "error", message: "Choose a CSV with up to 500 customer records." };
+  }
+
+  let candidateRows: unknown;
+  try {
+    candidateRows = JSON.parse(rawRows);
+  } catch {
+    return { status: "error", message: "The import preview is invalid. Select the CSV file again." };
+  }
+
+  const parsedRows = z.array(customerSchema).min(1).max(500).safeParse(candidateRows);
+  if (!parsedRows.success) {
+    const firstIssue = parsedRows.error.issues[0];
+    const rowNumber = typeof firstIssue?.path[0] === "number" ? firstIssue.path[0] + 1 : 1;
+    return { status: "error", message: `Check CSV row ${rowNumber}: ${firstIssue?.message ?? "invalid customer data"}.` };
+  }
+
+  const context = await getActionContext();
+  if (isActionState(context)) return context;
+
+  const phones = [...new Set(parsedRows.data.map((row) => row.phone))];
+  const emails = [...new Set(parsedRows.data.map((row) => row.email).filter((email): email is string => Boolean(email)))];
+  const fingerprint = customerRowsFingerprint(parsedRows.data);
+  const [phoneResult, emailResult] = await Promise.all([
+    context.supabase.from("customers").select("phone").eq("business_id", context.businessId).in("phone", phones),
+    emails.length
+      ? context.supabase.from("customers").select("email").eq("business_id", context.businessId).in("email", emails)
+      : Promise.resolve({ data: [], error: null }),
+  ]);
+  const duplicateQueryError = phoneResult.error ?? emailResult.error;
+  if (duplicateQueryError) {
+    console.error("Customer import duplicate check failed", { code: duplicateQueryError.code });
+    return { status: "error", message: "We couldn’t check imported records for duplicates." };
+  }
+
+  const existingPhones = new Set((phoneResult.data ?? []).map((customer) => customer.phone));
+  const existingEmails = new Set((emailResult.data ?? []).map((customer) => customer.email?.toLowerCase()));
+  const seenPhones = new Set<string>();
+  const seenEmails = new Set<string>();
+  const duplicateRows: number[] = [];
+  parsedRows.data.forEach((row, index) => {
+    const email = row.email?.toLowerCase() || "";
+    if (
+      existingPhones.has(row.phone)
+      || (email && existingEmails.has(email))
+      || seenPhones.has(row.phone)
+      || (email && seenEmails.has(email))
+    ) duplicateRows.push(index + 2);
+    seenPhones.add(row.phone);
+    if (email) seenEmails.add(email);
+  });
+  if (duplicateRows.length && formData.get("duplicateFingerprint") !== fingerprint) {
+    return {
+      status: "warning",
+      message: "Some rows match existing customers or repeat within this file. Confirm to import those rows as separate customer records.",
+      duplicateRows,
+      values: { fingerprint },
+    };
+  }
+
+  const { error } = await context.supabase.from("customers").insert(parsedRows.data.map((row) => ({
+    business_id: context.businessId,
+    full_name: row.fullName,
+    phone: row.phone,
+    email: row.email || null,
+    address: row.address || null,
+    state: row.state || null,
+    city: row.city || null,
+    notes: row.notes || null,
+    preferred_contact_method: row.preferredContactMethod,
+  })));
+  if (error) {
+    console.error("Customer CSV import failed", { code: error.code });
+    return { status: "error", message: "We couldn’t import these customers. No records were added." };
+  }
+
+  revalidatePath("/customers");
+  return { status: "success", message: `${parsedRows.data.length} customers imported.` };
 }
 
 export async function updateCustomerAction(

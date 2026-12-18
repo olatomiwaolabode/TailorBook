@@ -55,6 +55,7 @@ export type CustomerActionState = {
   message: string;
   fieldErrors?: Record<string, string>;
   duplicateMatches?: Array<{ id: string; customerNumber: string; fullName: string }>;
+  duplicateRows?: number[];
   customerId?: string;
   values?: Record<string, string>;
 };

@@ -247,14 +247,25 @@ begin
   if v_business_id is null then
     raise exception 'Customer is not available in your studio.' using errcode = 'P0002';
   end if;
-  if char_length(btrim(p_name)) not between 1 and 120 then
+  if p_name is null or char_length(btrim(p_name)) not between 1 and 120 then
     raise exception 'Measurement profile name is invalid.' using errcode = '22023';
   end if;
-  if p_unit not in ('in', 'cm') then
+  if p_unit is null or p_unit not in ('in', 'cm') then
     raise exception 'Measurement unit is invalid.' using errcode = '22023';
   end if;
   if jsonb_typeof(coalesce(p_measurements, '[]'::jsonb)) <> 'array' then
     raise exception 'Measurement values are invalid.' using errcode = '22023';
+  end if;
+  if jsonb_array_length(coalesce(p_measurements, '[]'::jsonb)) = 0 then
+    raise exception 'Enter at least one measurement.' using errcode = '22023';
+  end if;
+  if exists (
+    select 1
+    from jsonb_array_elements(coalesce(p_measurements, '[]'::jsonb)) as items(item)
+    group by items.item ->> 'fieldId'
+    having count(*) > 1
+  ) then
+    raise exception 'A measurement field may only be entered once.' using errcode = '22023';
   end if;
 
   insert into public.measurement_profiles (
@@ -273,9 +284,12 @@ begin
 
   for v_item in select value from jsonb_array_elements(coalesce(p_measurements, '[]'::jsonb))
   loop
-    v_field_id := (v_item ->> 'fieldId')::uuid;
-    v_value := (v_item ->> 'value')::numeric;
-    if v_value < 0 or v_value > 99999999.99 then
+    if jsonb_typeof(v_item) <> 'object' then
+      raise exception 'Measurement values are invalid.' using errcode = '22023';
+    end if;
+    v_field_id := nullif(v_item ->> 'fieldId', '')::uuid;
+    v_value := nullif(v_item ->> 'value', '')::numeric;
+    if v_field_id is null or v_value is null or v_value < 0 or v_value > 99999999.99 then
       raise exception 'Measurement value is outside the allowed range.' using errcode = '22023';
     end if;
     if not exists (
@@ -294,6 +308,7 @@ begin
 end;
 $$;
 
+revoke all on function public.create_measurement_session(uuid, text, text, text, text, jsonb) from public, anon;
 grant execute on function public.create_measurement_session(uuid, text, text, text, text, jsonb) to authenticated;
 
 create or replace function public.create_customer_order(
@@ -326,15 +341,22 @@ begin
   if v_business_id is null then
     raise exception 'Customer is not available in your studio.' using errcode = 'P0002';
   end if;
-  if char_length(btrim(p_description)) not between 1 and 240 then
+  if p_description is null or char_length(btrim(p_description)) not between 1 and 240 then
     raise exception 'Garment description is invalid.' using errcode = '22023';
   end if;
-  if p_quantity not between 1 and 1000 or p_unit_price_minor < 0 then
+  if p_quantity is null or p_quantity not between 1 and 1000
+    or p_unit_price_minor is null or p_unit_price_minor < 0 then
     raise exception 'Order quantity or price is invalid.' using errcode = '22023';
   end if;
+  if p_unit_price_minor > 9223372036854775807 / p_quantity then
+    raise exception 'Order total is outside the allowed range.' using errcode = '22003';
+  end if;
   v_order_total := p_quantity::bigint * p_unit_price_minor;
-  if p_deposit_minor < 0 or p_deposit_minor > v_order_total then
+  if p_deposit_minor is null or p_deposit_minor < 0 or p_deposit_minor > v_order_total then
     raise exception 'Deposit must not exceed the order total.' using errcode = '22023';
+  end if;
+  if p_deposit_minor > 0 and coalesce(p_payment_method, '') not in ('Bank transfer', 'Cash', 'POS', 'Card', 'Other') then
+    raise exception 'Deposit payment method is invalid.' using errcode = '22023';
   end if;
 
   insert into public.orders (
@@ -381,6 +403,7 @@ begin
 end;
 $$;
 
+revoke all on function public.create_customer_order(uuid, text, integer, bigint, date, text, text, bigint, text) from public, anon;
 grant execute on function public.create_customer_order(uuid, text, integer, bigint, date, text, text, bigint, text) to authenticated;
 
 alter table public.customer_notes enable row level security;
