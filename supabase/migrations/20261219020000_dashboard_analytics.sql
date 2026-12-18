@@ -43,7 +43,7 @@ begin
   if auth.uid() is null then
     raise exception 'Authentication is required.' using errcode = '28000';
   end if;
-  if p_period not in ('day', 'week', 'month', 'year') then
+  if p_period is null or p_period not in ('day', 'week', 'month', 'year') then
     raise exception 'Revenue period is invalid.' using errcode = '22023';
   end if;
 
@@ -114,7 +114,11 @@ begin
     v_overdue_order_count,
     v_order_value_minor
   from public.orders as o
-  where o.business_id = v_business_id;
+  join public.customers as c
+    on c.business_id = o.business_id
+    and c.id = o.customer_id
+  where o.business_id = v_business_id
+    and not c.is_archived;
 
   select coalesce(sum(p.amount_minor::numeric), 0)
   into v_revenue_minor
@@ -135,6 +139,7 @@ begin
       on o.business_id = c.business_id
       and o.customer_id = c.id
     where c.business_id = v_business_id
+      and not c.is_archived
     group by c.id
   ),
   customer_paid as (
@@ -247,6 +252,7 @@ begin
       on c.business_id = o.business_id
       and c.id = o.customer_id
     where o.business_id = v_business_id
+      and not c.is_archived
     order by o.created_at desc, o.id
     limit 5
   ) as recent;
@@ -298,6 +304,7 @@ begin
       and c.id = o.customer_id
     where o.business_id = v_business_id
       and o.expected_delivery_date between v_today and v_today + 30
+      and not c.is_archived
       and lower(btrim(o.status)) not in ('completed', 'delivered', 'cancelled', 'canceled')
     order by o.expected_delivery_date, o.order_number
     limit 5
@@ -350,6 +357,7 @@ begin
       and c.id = o.customer_id
     where o.business_id = v_business_id
       and o.expected_delivery_date < v_today
+      and not c.is_archived
       and lower(btrim(o.status)) not in ('completed', 'delivered', 'cancelled', 'canceled')
     order by o.expected_delivery_date, o.order_number
     limit 5
@@ -366,7 +374,11 @@ begin
   from (
     select o.status, count(*) as order_count
     from public.orders as o
+    join public.customers as c
+      on c.business_id = o.business_id
+      and c.id = o.customer_id
     where o.business_id = v_business_id
+      and not c.is_archived
     group by o.status
   ) as status_counts;
 

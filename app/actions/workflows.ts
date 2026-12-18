@@ -84,6 +84,7 @@ export async function createCustomerOrderAction(
 
   revalidatePath("/orders");
   revalidatePath("/payments");
+  revalidatePath("/dashboard");
   revalidatePath(`/customers/${parsed.data.customerId}`);
   redirect(`/customers/${parsed.data.customerId}#orders`);
 }
@@ -137,6 +138,7 @@ export async function createMeasurementSessionAction(
   }
 
   revalidatePath("/measurements");
+  revalidatePath("/dashboard");
   revalidatePath(`/customers/${parsed.data.customerId}`);
   redirect(`/customers/${parsed.data.customerId}#measurements`);
 }
@@ -216,6 +218,7 @@ export async function createPaymentAction(
   }
 
   revalidatePath("/payments");
+  revalidatePath("/dashboard");
   revalidatePath(`/customers/${parsed.data.customerId}`);
   redirect(`/customers/${parsed.data.customerId}#payments`);
 }

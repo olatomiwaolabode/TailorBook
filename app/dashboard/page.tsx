@@ -64,11 +64,9 @@ function StatusBadge({ status }: { status: string }) {
 
 function OrderRow({
   order,
-  timezone,
   overdue = false,
 }: {
   order: DashboardSnapshot["recentOrders"][number];
-  timezone: string;
   overdue?: boolean;
 }) {
   return (
@@ -125,12 +123,10 @@ export default async function DashboardPage({
   const greeting = getDashboardGreeting(snapshot.timezone);
   const currentDate = formatDashboardDate(snapshot.today);
   const metrics = snapshot.metrics;
-  const completedHref = `/orders?status=Completed`;
-
   const stats = [
     { label: "Customers", value: formatCount(metrics.customerCount), detail: "Active studio customers", icon: Users, href: "/customers" },
     { label: "Active orders", value: formatCount(metrics.activeOrderCount), detail: "Not completed or cancelled", icon: Scissors, href: "/orders" },
-    { label: "Completed orders", value: formatCount(metrics.completedOrderCount), detail: "Completed or delivered", icon: CheckCircle2, href: completedHref, tone: "success" as const },
+    { label: "Completed orders", value: formatCount(metrics.completedOrderCount), detail: "Completed or delivered", icon: CheckCircle2, href: "/orders", tone: "success" as const },
     { label: "Order value", value: formatNairaMinor(metrics.orderValueMinor), detail: "Net value after discounts", icon: Shirt, href: "/orders" },
     { label: "Revenue collected", value: formatNairaMinor(metrics.revenueMinor), detail: "Recorded payments received", icon: CircleDollarSign, href: "/payments" },
     { label: "Outstanding balance", value: formatNairaMinor(metrics.outstandingMinor), detail: "Unpaid customer balances", icon: CreditCard, href: "/customers?filter=outstanding", tone: "warning" as const },
@@ -243,7 +239,7 @@ export default async function DashboardPage({
           </div>
           {snapshot.upcomingDeliveries.length ? (
             <div className="dashboard-order-list">
-              {snapshot.upcomingDeliveries.map((order) => <OrderRow key={order.id} order={order} timezone={snapshot.timezone} />)}
+              {snapshot.upcomingDeliveries.map((order) => <OrderRow key={order.id} order={order} />)}
             </div>
           ) : (
             <div className="dashboard-empty-inline"><CalendarDays size={18} /><span>No active orders are due in the next 30 days.</span></div>
@@ -257,7 +253,7 @@ export default async function DashboardPage({
           </div>
           {snapshot.overdueOrders.length ? (
             <div className="dashboard-order-list">
-              {snapshot.overdueOrders.map((order) => <OrderRow key={order.id} order={order} timezone={snapshot.timezone} overdue />)}
+              {snapshot.overdueOrders.map((order) => <OrderRow key={order.id} order={order} overdue />)}
             </div>
           ) : (
             <div className="dashboard-empty-inline"><CheckCircle2 size={18} /><span>No overdue orders. Delivery dates are on track.</span></div>
@@ -287,7 +283,7 @@ export default async function DashboardPage({
           <div className="panel-header"><div><p className="eyebrow">RECENT WORK</p><h2>Recent orders</h2></div><Link href="/orders" className="text-link">View orders <ArrowRight size={14} /></Link></div>
           {snapshot.recentOrders.length ? (
             <div className="dashboard-order-list">
-              {snapshot.recentOrders.map((order) => <OrderRow key={order.id} order={order} timezone={snapshot.timezone} />)}
+              {snapshot.recentOrders.map((order) => <OrderRow key={order.id} order={order} />)}
             </div>
           ) : (
             <div className="dashboard-empty-inline"><Scissors size={18} /><span>Your new orders will appear here.</span><Link href="/orders/new" className="text-link">Create order <ArrowRight size={14} /></Link></div>

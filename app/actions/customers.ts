@@ -180,6 +180,7 @@ export async function createCustomerAction(
   }
 
   revalidatePath("/customers");
+  revalidatePath("/dashboard");
   redirect(`/customers/${data.id}`);
 }
 
@@ -266,6 +267,7 @@ export async function importCustomersAction(
   }
 
   revalidatePath("/customers");
+  revalidatePath("/dashboard");
   return { status: "success", message: `${parsedRows.data.length} customers imported.` };
 }
 
@@ -327,6 +329,7 @@ export async function updateCustomerAction(
 
   revalidatePath("/customers");
   revalidatePath(`/customers/${customerId}`);
+  revalidatePath("/dashboard");
   redirect(`/customers/${customerId}`);
 }
 
@@ -352,6 +355,7 @@ export async function addCustomerNoteAction(
   }
 
   revalidatePath(`/customers/${parsed.data.customerId}`);
+  revalidatePath("/dashboard");
   return { status: "success", message: "Note saved to the customer record." };
 }
 
@@ -394,6 +398,7 @@ export async function addCustomerReminderAction(
   }
 
   revalidatePath(`/customers/${parsed.data.customerId}`);
+  revalidatePath("/dashboard");
   return { status: "success", message: "Reminder added." };
 }
 
@@ -471,6 +476,7 @@ export async function addCustomerStyleEntryAction(
   }
 
   revalidatePath(`/customers/${parsed.data.customerId}`);
+  revalidatePath("/dashboard");
   return { status: "success", message: "Style-book entry saved." };
 }
 
@@ -496,6 +502,7 @@ export async function archiveCustomerAction(formData: FormData) {
     throw new Error("This customer could not be archived.");
   }
   revalidatePath("/customers");
+  revalidatePath("/dashboard");
   redirect("/customers");
 }
 
