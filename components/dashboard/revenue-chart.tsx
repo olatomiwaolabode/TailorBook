@@ -30,7 +30,7 @@ function RevenueTooltip({
   active,
   label,
   payload,
-}: TooltipContentProps<number, string>) {
+}: TooltipContentProps) {
   if (!active || !payload?.length) return null;
   const amountMinor = getMinorUnits(payload[0]?.payload);
   if (amountMinor === null) return null;
