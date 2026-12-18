@@ -1,4 +1,5 @@
 import { AppShell } from "@/components/app-shell";
+import { UserRound } from "lucide-react";
 import Link from "next/link";
 
 export default function NewCustomerPage() {

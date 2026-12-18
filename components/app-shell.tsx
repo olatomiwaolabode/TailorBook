@@ -6,7 +6,41 @@ import {
   Bell, ChevronDown, Command, LayoutDashboard, Menu, Moon, Package,
   Ruler, Scissors, Search, Settings, Sun, Users, X, CreditCard,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+
+const themeStorageKey = "aso-atelier-theme";
+const themeChangedEvent = "aso-atelier-theme-change";
+
+function getThemeSnapshot() {
+  const savedTheme = window.localStorage.getItem(themeStorageKey);
+  return savedTheme ? savedTheme === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+}
+
+function subscribeToTheme(onChange: () => void) {
+  const handleStorage = () => onChange();
+  const media = window.matchMedia("(prefers-color-scheme: dark)");
+  const handleMediaChange = () => {
+    if (!window.localStorage.getItem(themeStorageKey)) onChange();
+  };
+  window.addEventListener("storage", handleStorage);
+  window.addEventListener(themeChangedEvent, handleStorage);
+  media.addEventListener("change", handleMediaChange);
+  return () => {
+    window.removeEventListener("storage", handleStorage);
+    window.removeEventListener(themeChangedEvent, handleStorage);
+    media.removeEventListener("change", handleMediaChange);
+  };
+}
+
+function getServerThemeSnapshot() {
+  return false;
+}
+
+function setStudioTheme(darkMode: boolean) {
+  window.localStorage.setItem(themeStorageKey, darkMode ? "dark" : "light");
+  document.documentElement.dataset.theme = darkMode ? "dark" : "light";
+  window.dispatchEvent(new Event(themeChangedEvent));
+}
 
 const navItems = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
@@ -33,22 +67,11 @@ const routeNames: Record<string, string> = {
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const [darkMode, setDarkMode] = useState(false);
+  const darkMode = useSyncExternalStore(subscribeToTheme, getThemeSnapshot, getServerThemeSnapshot);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [query, setQuery] = useState("");
-
-  useEffect(() => {
-    const savedTheme = window.localStorage.getItem("aso-atelier-theme");
-    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    setDarkMode(savedTheme ? savedTheme === "dark" : prefersDark);
-  }, []);
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = darkMode ? "dark" : "light";
-    window.localStorage.setItem("aso-atelier-theme", darkMode ? "dark" : "light");
-  }, [darkMode]);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -64,7 +87,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  });
 
   const matchingRoutes = useMemo(
     () => navItems.filter((item) => item.label.toLowerCase().includes(query.toLowerCase())),
@@ -113,7 +136,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Search size={16} /><span>Search anything</span><kbd><Command size={11} /> K</kbd>
             </button>
             <span className="topbar-divider" />
-            <button className="icon-button theme-toggle" aria-label={`Switch to ${darkMode ? "light" : "dark"} theme`} onClick={() => setDarkMode((value) => !value)}>
+            <button className="icon-button theme-toggle" aria-label={`Switch to ${darkMode ? "light" : "dark"} theme`} onClick={() => setStudioTheme(!darkMode)}>
               {darkMode ? <Sun size={18} /> : <Moon size={18} />}
             </button>
             <div className="notification-wrap">
