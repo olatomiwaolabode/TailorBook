@@ -8,6 +8,18 @@ create index if not exists orders_business_created_at_idx
 create index if not exists payments_business_status_paid_at_idx
   on public.payments (business_id, status, paid_at desc);
 
+create index if not exists payments_business_created_at_idx
+  on public.payments (business_id, created_at desc);
+
+create index if not exists measurement_profiles_business_created_at_idx
+  on public.measurement_profiles (business_id, created_at desc);
+
+create index if not exists order_status_history_business_created_at_idx
+  on public.order_status_history (business_id, created_at desc);
+
+create index if not exists activity_logs_business_type_created_at_idx
+  on public.activity_logs (business_id, entity_type, created_at desc);
+
 create or replace function public.get_dashboard_snapshot(p_period text default 'month')
 returns jsonb
 language plpgsql
@@ -383,6 +395,7 @@ begin
   ) as status_counts;
 
   with events as (
+    (
     select
       'activity-' || activity.id::text as id,
       activity.created_at as occurred_at,
@@ -413,9 +426,13 @@ begin
       and customer.id = activity.entity_id
     where activity.business_id = v_business_id
       and activity.entity_type in ('customer', 'customer_note')
+    order by activity.created_at desc, activity.id desc
+    limit 8
+    )
 
     union all
 
+    (
     select
       'order-' || o.id::text,
       o.created_at,
@@ -432,9 +449,13 @@ begin
       on c.business_id = o.business_id
       and c.id = o.customer_id
     where o.business_id = v_business_id
+    order by o.created_at desc, o.id desc
+    limit 8
+    )
 
     union all
 
+    (
     select
       'status-' || history.id::text,
       history.created_at,
@@ -455,9 +476,13 @@ begin
       and c.id = o.customer_id
     where history.business_id = v_business_id
       and lower(btrim(history.status)) <> 'enquiry'
+    order by history.created_at desc, history.id desc
+    limit 8
+    )
 
     union all
 
+    (
     select
       'payment-' || payment.id::text,
       payment.created_at,
@@ -477,9 +502,13 @@ begin
       on o.business_id = payment.business_id
       and o.id = payment.order_id
     where payment.business_id = v_business_id
+    order by payment.created_at desc, payment.id desc
+    limit 8
+    )
 
     union all
 
+    (
     select
       'measurement-' || profile.id::text,
       profile.created_at,
@@ -496,6 +525,9 @@ begin
       on c.business_id = profile.business_id
       and c.id = profile.customer_id
     where profile.business_id = v_business_id
+    order by profile.created_at desc, profile.id desc
+    limit 8
+    )
   )
   select coalesce(
     jsonb_agg(
