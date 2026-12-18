@@ -1,6 +1,6 @@
-import { AppShell } from "@/components/app-shell";
+import { AppLayout } from "@/components/app-layout";
 import { MeasurementSessionForm } from "@/components/measurement-session-form";
 
 export default function NewMeasurementPage() {
-  return <AppShell><MeasurementSessionForm /></AppShell>;
+  return <AppLayout><MeasurementSessionForm /></AppLayout>;
 }

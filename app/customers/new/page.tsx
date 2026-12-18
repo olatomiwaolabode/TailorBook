@@ -1,10 +1,10 @@
-import { AppShell } from "@/components/app-shell";
+import { AppLayout } from "@/components/app-layout";
 import { UserRound } from "lucide-react";
 import Link from "next/link";
 
 export default function NewCustomerPage() {
   return (
-    <AppShell>
+    <AppLayout>
       <div className="page-heading">
         <div><p className="eyebrow">Customer directory</p><h1>Add customer</h1></div>
         <Link href="/customers" className="button button-secondary">Cancel</Link>
@@ -26,6 +26,6 @@ export default function NewCustomerPage() {
           <span className="aside-icon"><UserRound size={17} /></span><h2>A thoughtful fit starts with a thoughtful record.</h2><p>Contact details and notes are only useful to your studio. Add only the personal information you need.</p><div className="aside-rule" /><span className="aside-footnote">You can add measurements and orders after creating the client.</span>
         </aside>
       </div>
-    </AppShell>
+    </AppLayout>
   );
 }

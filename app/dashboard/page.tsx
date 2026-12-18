@@ -3,7 +3,7 @@ import {
   ArrowRight, CalendarDays, CircleDollarSign, Clock3, Plus,
   Ruler, Scissors, ShoppingBag, Users,
 } from "lucide-react";
-import { AppShell } from "@/components/app-shell";
+import { AppLayout } from "@/components/app-layout";
 
 const overview = [
   { label: "Total clients", icon: Users, href: "/customers" },
@@ -21,7 +21,7 @@ const shortcuts = [
 
 export default function DashboardPage() {
   return (
-    <AppShell>
+    <AppLayout>
       <div className="welcome-row">
         <div>
           <p className="eyebrow">OVERVIEW</p>
@@ -77,6 +77,6 @@ export default function DashboardPage() {
           <div className="compact-empty"><span className="compact-empty-icon"><CalendarDays size={18} /></span><span><b>No upcoming deliveries</b><small>Delivery dates will appear here.</small></span></div>
         </article>
       </section>
-    </AppShell>
+    </AppLayout>
   );
 }

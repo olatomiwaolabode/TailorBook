@@ -1,10 +1,10 @@
-import { AppShell } from "@/components/app-shell";
+import { AppLayout } from "@/components/app-layout";
 import { CalendarDays, LayoutGrid, List, Plus, Scissors, Search } from "lucide-react";
 import Link from "next/link";
 
 export default function OrdersPage() {
   return (
-    <AppShell>
+    <AppLayout>
       <div className="page-heading">
         <div><p className="eyebrow">Production workflow</p><h1>Orders</h1></div>
         <Link href="/orders/new" className="button button-primary"><Plus size={17} /> Create order</Link>
@@ -22,6 +22,6 @@ export default function OrdersPage() {
           <div className="empty-state"><span className="empty-state-icon"><Scissors size={21} strokeWidth={1.7} /></span><h2>Your next creation starts with an order</h2><p>Keep every garment, fitting and delivery detail together from first sketch to final handover.</p><Link href="/orders/new" className="button button-primary"><Plus size={15} /> Create an order</Link></div>
         </div>
       </section>
-    </AppShell>
+    </AppLayout>
   );
 }

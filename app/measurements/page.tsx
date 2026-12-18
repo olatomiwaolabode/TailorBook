@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { ArrowRight, Clock3, Plus, Ruler, Search } from "lucide-react";
-import { AppShell } from "@/components/app-shell";
+import { AppLayout } from "@/components/app-layout";
 
 export default function MeasurementsPage() {
   return (
-    <AppShell>
+    <AppLayout>
       <div className="page-heading">
         <div><p className="eyebrow">THE FITTING ROOM</p><h1>Measurements</h1></div>
         <Link href="/measurements/new" className="button button-primary"><Plus size={15} /> New session</Link>
@@ -21,6 +21,6 @@ export default function MeasurementsPage() {
         <span><b>Measurements are personal and time-specific.</b><small>New sessions should add to a client’s history—not replace earlier measurements.</small></span>
         <ArrowRight size={15} />
       </section>
-    </AppShell>
+    </AppLayout>
   );
 }

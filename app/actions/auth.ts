@@ -77,6 +77,7 @@ export async function registerAction(
     return { status: "error", message: genericRegistrationError };
   }
 
+  if (data.session || data.user.email_confirmed_at) redirect("/onboarding");
   redirect("/verify-email?sent=1");
 }
 
@@ -196,6 +197,15 @@ export async function completeOnboardingAction(
     return { status: "error", message: membershipError ?? "Your studio workspace could not be found." };
   }
 
+  const { error: profileError } = await supabase
+    .from("user_profiles")
+    .update({ display_name: parsed.data.ownerName, phone: parsed.data.phone || null })
+    .eq("id", userData.user.id);
+  if (profileError) {
+    console.error("Onboarding profile update failed", { code: profileError.code });
+    return { status: "error", message: "We couldn’t save your account details. Please try again." };
+  }
+
   const { error } = await supabase
     .from("businesses")
     .update({
@@ -272,12 +282,15 @@ export async function updateAccountSettingsAction(
   return { status: "success", message: "Account and studio settings saved." };
 }
 
-export async function signOutAction() {
+export async function signOutAction(
+  _previousState: AuthFormState,
+  _formData: FormData,
+): Promise<AuthFormState> {
   const supabase = await createClient();
   const { error } = await supabase.auth.signOut({ scope: "global" });
   if (error) {
     console.error("Supabase global sign-out failed", { code: error.code });
-    return { ...emptyAuthFormState, status: "error" as const, message: "We couldn’t revoke your sessions. Please try again." };
+    return { ...emptyAuthFormState, status: "error", message: "We couldn’t revoke your sessions. Please try again." };
   }
   redirect("/login");
 }

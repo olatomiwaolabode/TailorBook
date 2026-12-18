@@ -7,6 +7,7 @@ import {
   Ruler, Scissors, Search, Settings, Sun, Users, X, CreditCard,
 } from "lucide-react";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { SignOutForm } from "@/components/auth/sign-out-form";
 
 const themeStorageKey = "aso-atelier-theme";
 const themeChangedEvent = "aso-atelier-theme-change";
@@ -65,7 +66,15 @@ const routeNames: Record<string, string> = {
   "/settings": "Settings",
 };
 
-export function AppShell({ children }: { children: React.ReactNode }) {
+export function AppShell({
+  children,
+  userName,
+  businessName,
+}: {
+  children: React.ReactNode;
+  userName: string;
+  businessName: string;
+}) {
   const pathname = usePathname();
   const darkMode = useSyncExternalStore(subscribeToTheme, getThemeSnapshot, getServerThemeSnapshot);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -121,9 +130,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           })}
         </nav>
         <div className="sidebar-bottom">
-          <div className="studio-note"><span className="status-dot" /><span><b>Your studio</b><small>Workspace overview</small></span><ChevronDown size={15} /></div>
+        <div className="studio-note"><span className="status-dot" /><span><b>{businessName}</b><small>Workspace</small></span></div>
           <Link href="/settings" className={`nav-link settings-link ${pathname === "/settings" ? "active" : ""}`}><Settings size={18} strokeWidth={1.8} /><span className="nav-label">Settings</span></Link>
-          <div className="profile-chip"><span className="avatar">AA</span><span className="profile-copy"><b>Atelier account</b><small>Studio owner</small></span><button aria-label="Account menu" className="quiet-icon"><ChevronDown size={16} /></button></div>
+        <div className="profile-chip"><span className="avatar">{userName.trim().split(/\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase()).join("") || "AA"}</span><span className="profile-copy"><b>{userName}</b><small>Studio account</small></span></div>
+        <SignOutForm />
         </div>
       </aside>
 
