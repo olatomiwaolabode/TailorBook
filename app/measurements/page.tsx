@@ -11,10 +11,10 @@ export default function MeasurementsPage() {
       </div>
       <section className="card table-card">
         <div className="table-toolbar">
-          <label className="directory-search"><Search size={16} /><input type="search" placeholder="Find measurements by client" aria-label="Search measurement sessions" /></label>
+          <label className="directory-search"><Search size={16} /><input type="search" placeholder="Find measurements by customer" aria-label="Search measurement sessions" /></label>
           <span className="measurement-unit-note">Each session keeps its own date and unit.</span>
         </div>
-        <div className="empty-state"><span className="empty-state-icon"><Ruler size={21} strokeWidth={1.7} /></span><h2>Every great fit begins with a record</h2><p>Keep a dated measurement session for each client and garment. Previous sessions remain available as you create new ones.</p><Link href="/measurements/new" className="button button-primary"><Plus size={15} /> Take measurements</Link></div>
+        <div className="empty-state"><span className="empty-state-icon"><Ruler size={21} strokeWidth={1.7} /></span><h2>Every great fit begins with a record</h2><p>Keep a dated measurement session for each customer and garment. Previous sessions remain available as you create new ones.</p><Link href="/measurements/new" className="button button-primary"><Plus size={15} /> Take measurements</Link></div>
       </section>
       <section className="measurement-history-note">
         <span className="compact-empty-icon"><Clock3 size={17} /></span>

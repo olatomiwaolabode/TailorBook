@@ -9,9 +9,10 @@ export function formatNairaMinor(value: number | string | null | undefined) {
   const raw = String(value);
   if (!/^-?\d+$/.test(raw)) return "—";
   const minor = BigInt(raw);
-  const naira = minor / 100n;
-  const kobo = minor % 100n;
-  const fraction = kobo === 0n ? "" : `.${kobo.toString().padStart(2, "0")}`;
+  const hundred = BigInt(100);
+  const naira = minor / hundred;
+  const kobo = minor % hundred;
+  const fraction = kobo === BigInt(0) ? "" : `.${kobo.toString().padStart(2, "0")}`;
   return `${nairaFormatter.format(naira)}${fraction}`;
 }
 

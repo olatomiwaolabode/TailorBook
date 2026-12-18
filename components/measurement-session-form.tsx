@@ -23,7 +23,7 @@ export function MeasurementSessionForm() {
         <section className="card form-section">
           <div className="form-section-heading"><div><h2>Session details</h2><p>Choose who you’re measuring and what you’re making.</p></div><span className="badge badge-neutral">NEW SESSION</span></div>
           <div className="form-grid">
-            <div className="field"><label htmlFor="customer">Client <span className="required-mark">*</span></label><select id="customer" required><option value="">Select a client</option></select></div>
+            <div className="field"><label htmlFor="customer">Customer <span className="required-mark">*</span></label><select id="customer" required><option value="">Select a customer</option></select></div>
             <div className="field"><label htmlFor="garment">Garment type</label><select id="garment"><option>Agbada</option><option>Senator wear</option><option>Kaftan</option><option>Wedding dress</option><option>Custom</option></select></div>
           </div>
         </section>

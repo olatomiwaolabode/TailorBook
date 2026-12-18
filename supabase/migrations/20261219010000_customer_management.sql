@@ -87,6 +87,18 @@ create index customer_reminders_business_customer_due_idx
   on public.customer_reminders (business_id, customer_id, due_at);
 create index customer_style_entries_business_customer_created_idx
   on public.customer_style_entries (business_id, customer_id, created_at desc);
+create index customers_business_created_idx
+  on public.customers (business_id, created_at desc);
+create index customers_business_email_idx
+  on public.customers (business_id, email);
+create index orders_business_customer_created_idx
+  on public.orders (business_id, customer_id, created_at desc);
+create index payments_business_customer_paid_idx
+  on public.payments (business_id, customer_id, paid_at desc);
+create index measurements_business_customer_taken_idx
+  on public.measurement_profiles (business_id, customer_id, taken_at desc);
+create index activity_business_entity_created_idx
+  on public.activity_logs (business_id, entity_type, entity_id, created_at desc);
 
 alter table public.customer_notes enable row level security;
 alter table public.customer_reminders enable row level security;
@@ -160,6 +172,35 @@ create trigger customer_notes_log_activity
   after insert on public.customer_notes
   for each row execute function public.log_customer_note_activity();
 
+create or replace function public.log_customer_related_activity()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  insert into public.activity_logs (business_id, user_id, entity_type, entity_id, action)
+  values (
+    new.business_id,
+    new.created_by,
+    'customer',
+    new.customer_id,
+    case
+      when tg_table_name = 'customer_reminders' then 'reminder_added'
+      else 'style_added'
+    end
+  );
+  return new;
+end;
+$$;
+
+create trigger customer_reminders_log_activity
+  after insert on public.customer_reminders
+  for each row execute function public.log_customer_related_activity();
+create trigger customer_style_entries_log_activity
+  after insert on public.customer_style_entries
+  for each row execute function public.log_customer_related_activity();
+
 create or replace view public.customer_directory
 with (security_invoker = true)
 as
@@ -197,6 +238,12 @@ note_summary as (
   select business_id, customer_id, max(created_at) as last_note_at
   from public.customer_notes
   group by business_id, customer_id
+),
+event_summary as (
+  select business_id, entity_id as customer_id, max(created_at) as last_event_at
+  from public.activity_logs
+  where entity_type = 'customer'
+  group by business_id, entity_id
 )
 select
   c.id,
@@ -225,7 +272,8 @@ select
     coalesce(o.last_order_activity_at, c.created_at),
     coalesce(p.last_payment_at, c.created_at),
     coalesce(m.last_measurement_at, c.created_at),
-    coalesce(n.last_note_at, c.created_at)
+    coalesce(n.last_note_at, c.created_at),
+    coalesce(a.last_event_at, c.created_at)
   ) as last_activity_at
 from public.customers as c
 left join order_summary as o
@@ -235,7 +283,9 @@ left join payment_summary as p
 left join measurement_summary as m
   on m.business_id = c.business_id and m.customer_id = c.id
 left join note_summary as n
-  on n.business_id = c.business_id and n.customer_id = c.id;
+  on n.business_id = c.business_id and n.customer_id = c.id
+left join event_summary as a
+  on a.business_id = c.business_id and a.customer_id = c.id;
 
 grant select on public.customer_directory to authenticated;
 

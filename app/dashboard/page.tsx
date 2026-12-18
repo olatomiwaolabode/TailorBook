@@ -6,14 +6,14 @@ import {
 import { AppLayout } from "@/components/app-layout";
 
 const overview = [
-  { label: "Total clients", icon: Users, href: "/customers" },
+  { label: "Total customers", icon: Users, href: "/customers" },
   { label: "Active orders", icon: Scissors, href: "/orders" },
   { label: "Measurement profiles", icon: Ruler, href: "/measurements" },
   { label: "Payments received", icon: CircleDollarSign, href: "/payments" },
 ];
 
 const shortcuts = [
-  { label: "Add client", icon: Users, href: "/customers/new" },
+  { label: "Add customer", icon: Users, href: "/customers/new" },
   { label: "Create order", icon: ShoppingBag, href: "/orders/new" },
   { label: "Take measurements", icon: Ruler, href: "/measurements/new" },
   { label: "Record payment", icon: CircleDollarSign, href: "/payments/new" },
@@ -26,7 +26,7 @@ export default function DashboardPage() {
         <div>
           <p className="eyebrow">OVERVIEW</p>
           <h1>Welcome to your studio</h1>
-          <p className="welcome-description">A clear view of your clients, orders and day-to-day work.</p>
+          <p className="welcome-description">A clear view of your customers, orders and day-to-day work.</p>
         </div>
         <Link href="/orders/new" className="button button-primary"><Plus size={16} /> New order</Link>
       </div>
@@ -65,8 +65,8 @@ export default function DashboardPage() {
 
       <section className="dashboard-grid dashboard-lower">
         <article className="card panel">
-          <div className="panel-header"><div><p className="eyebrow">CLIENTS</p><h2>Recent clients</h2></div><Link href="/customers" className="text-link">View clients <ArrowRight size={14} /></Link></div>
-          <div className="compact-empty"><span className="compact-empty-icon"><Users size={18} /></span><span><b>No clients yet</b><small>Your newest client records will appear here.</small></span></div>
+          <div className="panel-header"><div><p className="eyebrow">CUSTOMERS</p><h2>Recent customers</h2></div><Link href="/customers" className="text-link">View customers <ArrowRight size={14} /></Link></div>
+          <div className="compact-empty"><span className="compact-empty-icon"><Users size={18} /></span><span><b>No customers yet</b><small>Your newest customer records will appear here.</small></span></div>
         </article>
         <article className="card panel">
           <div className="panel-header"><div><p className="eyebrow">RECENT WORK</p><h2>Recent orders</h2></div><Link href="/orders" className="text-link">View orders <ArrowRight size={14} /></Link></div>

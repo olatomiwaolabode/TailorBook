@@ -152,10 +152,10 @@ export default async function CustomersPage({
         <div>
           <p className="eyebrow">CUSTOMER RELATIONSHIPS</p>
           <h1>Customers</h1>
-          <p className="welcome-description">Manage your clients, measurements, orders and relationships in one place.</p>
+          <p className="welcome-description">Manage your customers, measurements, orders and relationships in one place.</p>
         </div>
         <div className="customer-heading-actions">
-          <a className="button button-secondary" href="/customers/export">Export CSV</a>
+          <Link className="button button-secondary" href="/customers/export" prefetch={false}>Export CSV</Link>
           <Link href="/customers/new" className="button button-primary"><Plus size={16} /> Add customer</Link>
         </div>
       </div>

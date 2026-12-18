@@ -38,7 +38,8 @@ export function CustomerForm({
   const action = customerId ? updateCustomerAction : createCustomerAction;
   const [state, formAction] = useActionState(action, emptyCustomerActionState);
   const [values, setValues] = useState<CustomerValues>(initialValues);
-  const hasDuplicates = state.status === "warning";
+  const duplicateKeysUnchanged = values.phone === state.values?.phone && values.email === state.values?.email;
+  const hasDuplicates = state.status === "warning" && duplicateKeysUnchanged;
   const updateValue = (name: keyof CustomerValues, value: string) => {
     setValues((current) => ({ ...current, [name]: value }));
   };
@@ -102,7 +103,7 @@ export function CustomerForm({
         </div>
       </div>
       {state.message && <p className={`auth-message ${state.status}`} role={state.status === "error" ? "alert" : "status"}>{state.message}</p>}
-      {hasDuplicates && state.duplicateMatches && (
+      {state.status === "warning" && state.duplicateMatches && (
         <div className="duplicate-warning">
           <b>Possible matches</b>
           <ul>{state.duplicateMatches.map((customer) => <li key={customer.id}><Link href={`/customers/${customer.id}`}>{customer.fullName}</Link> · {customer.customerNumber}</li>)}</ul>

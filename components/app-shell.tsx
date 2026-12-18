@@ -45,7 +45,7 @@ function setStudioTheme(darkMode: boolean) {
 
 const navItems = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
-  { href: "/customers", label: "Clients", icon: Users },
+  { href: "/customers", label: "Customers", icon: Users },
   { href: "/orders", label: "Orders", icon: Scissors },
   { href: "/measurements", label: "Measurements", icon: Ruler },
   { href: "/payments", label: "Payments", icon: CreditCard },
@@ -54,8 +54,8 @@ const navItems = [
 
 const routeNames: Record<string, string> = {
   "/dashboard": "Overview",
-  "/customers": "Clients",
-  "/customers/new": "New client",
+  "/customers": "Customers",
+  "/customers/new": "New customer",
   "/orders": "Orders",
   "/orders/new": "New order",
   "/measurements": "Measurements",
@@ -102,7 +102,7 @@ export function AppShell({
     () => navItems.filter((item) => item.label.toLowerCase().includes(query.toLowerCase())),
     [query],
   );
-  const pageTitle = routeNames[pathname] ?? "Studio";
+  const pageTitle = routeNames[pathname] ?? (pathname.startsWith("/customers/") ? "Customer profile" : "Studio");
 
   return (
     <div className="app-shell">

@@ -11,7 +11,7 @@ export default function OrdersPage() {
       </div>
       <section className="card table-card">
         <div className="orders-toolbar">
-          <label className="directory-search"><Search size={16} /><input type="search" placeholder="Search by client, style or order number" aria-label="Search orders" /></label>
+          <label className="directory-search"><Search size={16} /><input type="search" placeholder="Search by customer, style or order number" aria-label="Search orders" /></label>
           <div className="directory-controls">
             <button className="button button-secondary selected-view"><List size={14} /> List</button>
             <button className="button button-secondary" aria-label="Board view"><LayoutGrid size={14} /> Board</button>

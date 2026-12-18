@@ -9,7 +9,7 @@ export default function NewPaymentPage() {
       <form className="card form-section payment-form">
         <div className="form-section-heading"><div><h2>Payment details</h2><p>Keep a clear, accurate record of money received.</p></div><ShieldCheck size={18} className="muted-icon" /></div>
         <div className="form-grid">
-          <div className="field"><label htmlFor="customer">Client <span className="required-mark">*</span></label><select id="customer" required><option value="">Select a client</option></select></div>
+          <div className="field"><label htmlFor="customer">Customer <span className="required-mark">*</span></label><select id="customer" required><option value="">Select a customer</option></select></div>
           <div className="field"><label htmlFor="order">Related order</label><select id="order"><option value="">Select an order</option></select></div>
           <div className="field"><label htmlFor="amount">Amount received (₦) <span className="required-mark">*</span></label><input id="amount" inputMode="decimal" required placeholder="0.00" /></div>
           <div className="field"><label htmlFor="method">Payment method</label><select id="method"><option>Bank transfer</option><option>Cash</option><option>POS</option><option>Card</option><option>Other</option></select></div>

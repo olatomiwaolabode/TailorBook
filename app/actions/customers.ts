@@ -7,7 +7,6 @@ import {
   customerNoteSchema,
   customerSchema,
   customerValidationState,
-  emptyCustomerActionState,
   reminderSchema,
   styleEntrySchema,
   type CustomerActionState,
