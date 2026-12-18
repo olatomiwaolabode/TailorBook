@@ -2,7 +2,6 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { resolveWorkspace } from "@/lib/auth/workspace";
 import {
   customerNoteSchema,
   customerSchema,
@@ -17,28 +16,11 @@ import { customerRowsFingerprint } from "@/lib/customers/csv";
 import { localDateTimeToUtc } from "@/lib/customers/time";
 import { inspectCustomerImage } from "@/lib/customers/images";
 import { createClient } from "@/lib/supabase/server";
-
-type CustomerActionContext = {
-  supabase: Awaited<ReturnType<typeof createClient>>;
-  businessId: string;
-  userId: string;
-};
-
-async function getActionContext(): Promise<CustomerActionContext | CustomerActionState> {
-  const supabase = await createClient();
-  const { data, error } = await supabase.auth.getUser();
-  if (error) {
-    console.error("Customer action session check failed", { code: error.code });
-    return { status: "error", message: "Your session could not be verified. Please sign in again." };
-  }
-  if (!data.user) return { status: "error", message: "Sign in before managing customers." };
-
-  const workspace = await resolveWorkspace(supabase, data.user.id);
-  if (!workspace.businessId) {
-    return { status: "error", message: workspace.error ?? "Your studio workspace could not be loaded." };
-  }
-  return { supabase, businessId: workspace.businessId, userId: data.user.id };
-}
+import {
+  getCustomerActionContext as getActionContext,
+  isCustomerActionState as isActionState,
+  type CustomerActionContext,
+} from "@/lib/customers/server";
 
 export async function uploadCustomerAvatarAction(
   _previousState: CustomerActionState,
@@ -96,10 +78,6 @@ export async function uploadCustomerAvatarAction(
   }
   revalidatePath(`/customers/${customerId}`);
   return { status: "success", message: "Customer photo updated." };
-}
-
-function isActionState(value: CustomerActionContext | CustomerActionState): value is CustomerActionState {
-  return "status" in value;
 }
 
 function keepFormValues(formData: FormData) {
