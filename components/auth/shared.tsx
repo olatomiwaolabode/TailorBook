@@ -10,7 +10,7 @@ export function ActionMessage({ state }: { state: AuthFormState }) {
   return <p className={`auth-message ${state.status}`} role={state.status === "error" ? "alert" : "status"}>{state.message}</p>;
 }
 
-export function FieldError({ state, name }: { state: AuthFormState; name: string }) {
+export function FieldError({ state, name }: { state: { fieldErrors?: Record<string, string> }; name: string }) {
   const message = state.fieldErrors?.[name];
   return message ? <span className="field-error" id={`${name}-error`}>{message}</span> : null;
 }

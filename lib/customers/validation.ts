@@ -24,6 +24,10 @@ export const customerSchema = z.object({
   city: z.string().trim().max(100).optional().or(z.literal("")),
   notes: z.string().trim().max(4000).optional().or(z.literal("")),
   preferredContactMethod: z.enum(["whatsapp", "phone", "email"]),
+}).superRefine((value, context) => {
+  if (value.preferredContactMethod === "email" && !value.email) {
+    context.addIssue({ code: "custom", path: ["email"], message: "Add an email address to use email as the preferred contact method." });
+  }
 });
 
 export const customerNoteSchema = z.object({
