@@ -62,3 +62,42 @@ export function localDateTimeToUtc(value: string, timeZone: string): string | nu
   }
   return new Date(timestamp).toISOString();
 }
+
+export function localMonthStartToUtc(timeZone: string, now = new Date()): string {
+  const dateParts = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+  }).formatToParts(now);
+  const values = Object.fromEntries(dateParts.map((part) => [part.type, part.value]));
+  const year = Number(values.year);
+  const month = Number(values.month);
+  const targetWallTime = Date.UTC(year, month - 1, 1);
+  const formatter = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+  });
+  const getOffset = (timestamp: number) => {
+    const parts = formatter.formatToParts(new Date(timestamp));
+    const localParts = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+    return Date.UTC(
+      Number(localParts.year),
+      Number(localParts.month) - 1,
+      Number(localParts.day),
+      Number(localParts.hour),
+      Number(localParts.minute),
+      Number(localParts.second),
+    ) - timestamp;
+  };
+  let timestamp = targetWallTime - getOffset(targetWallTime);
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    timestamp = targetWallTime - getOffset(timestamp);
+  }
+  return new Date(timestamp).toISOString();
+}
