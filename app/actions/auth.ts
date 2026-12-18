@@ -13,23 +13,11 @@ import {
   validationState,
   type AuthFormState,
 } from "@/lib/auth/validation";
+import { safeNextPath } from "@/lib/auth/redirects";
 import { getAuthCallbackUrl } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 
 const genericRegistrationError = "We couldn’t complete registration. Check your details or try signing in.";
-
-function safeNextPath(value: string | undefined) {
-  if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) {
-    return "/dashboard";
-  }
-
-  const parsed = new URL(value, "https://local.invalid");
-  if (parsed.origin !== "https://local.invalid" || parsed.pathname.startsWith("/auth/")) {
-    return "/dashboard";
-  }
-
-  return `${parsed.pathname}${parsed.search}`;
-}
 
 async function getOwnerBusinessId(userId: string) {
   const supabase = await createClient();
