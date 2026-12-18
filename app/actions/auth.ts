@@ -35,7 +35,7 @@ async function getOwnerBusinessId(userId: string) {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("business_memberships")
-    .select("business_id")
+    .select("business_id, role_id")
     .eq("user_id", userId)
     .eq("is_active", true)
     .maybeSingle();
@@ -46,6 +46,19 @@ async function getOwnerBusinessId(userId: string) {
   }
   if (!data?.business_id) {
     return { error: "Your studio workspace is not available. Contact support before continuing.", businessId: null };
+  }
+  const { data: role, error: roleError } = await supabase
+    .from("roles")
+    .select("name")
+    .eq("id", data.role_id)
+    .eq("business_id", data.business_id)
+    .maybeSingle();
+  if (roleError) {
+    console.error("Could not verify studio owner role", { code: roleError.code });
+    return { error: "We couldn’t verify your studio permissions. Please try again.", businessId: null };
+  }
+  if (role?.name !== "Owner") {
+    return { error: "Only the studio owner can update onboarding and business settings.", businessId: null };
   }
   return { error: null, businessId: data.business_id };
 }

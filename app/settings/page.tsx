@@ -11,7 +11,7 @@ export default async function SettingsPage() {
   const supabase = await createReadOnlyClient();
   const { data: membership, error: membershipError } = await supabase
     .from("business_memberships")
-    .select("business_id")
+    .select("business_id, role_id")
     .eq("user_id", user.id)
     .eq("is_active", true)
     .maybeSingle();
@@ -22,17 +22,19 @@ export default async function SettingsPage() {
   }
   if (!membership?.business_id) throw new Error("Your account is not linked to an active studio workspace.");
 
-  const [{ data: business, error: businessError }, { data: profile, error: profileError }] = await Promise.all([
+  const [{ data: business, error: businessError }, { data: profile, error: profileError }, { data: role, error: roleError }] = await Promise.all([
     supabase.from("businesses").select("name, owner_name, phone, address, city, state, category, measurement_unit").eq("id", membership.business_id).maybeSingle(),
     supabase.from("user_profiles").select("display_name, phone").eq("id", user.id).maybeSingle(),
+    supabase.from("roles").select("name").eq("id", membership.role_id).eq("business_id", membership.business_id).maybeSingle(),
   ]);
-  if (businessError || profileError) {
-    console.error("Could not load settings profile", { code: businessError?.code ?? profileError?.code });
+  if (businessError || profileError || roleError) {
+    console.error("Could not load settings profile", { code: businessError?.code ?? profileError?.code ?? roleError?.code });
     throw new Error("Your studio settings could not be loaded.");
   }
   if (!business) redirect("/onboarding");
 
   const measurementUnit = business.measurement_unit === "cm" ? "cm" : "in";
+  const isOwner = role?.name === "Owner";
 
   return (
     <AppLayout>
@@ -43,19 +45,32 @@ export default async function SettingsPage() {
           <a className="settings-nav-item" href="#security"><LockKeyhole size={16} /> Account security</a>
         </aside>
         <div className="settings-sections">
-          <AccountSettingsForm
-            email={user.email ?? ""}
-            initialValues={{
-              businessName: business.name,
-              ownerName: profile?.display_name || business.owner_name,
-              phone: profile?.phone || business.phone || "",
-              address: business.address || "",
-              city: business.city || "",
-              state: business.state || "",
-              category: business.category || "",
-              measurementUnit,
-            }}
-          />
+          {isOwner ? (
+            <AccountSettingsForm
+              email={user.email ?? ""}
+              initialValues={{
+                businessName: business.name,
+                ownerName: profile?.display_name || business.owner_name,
+                phone: profile?.phone || business.phone || "",
+                address: business.address || "",
+                city: business.city || "",
+                state: business.state || "",
+                category: business.category || "",
+                measurementUnit,
+              }}
+            />
+          ) : (
+            <section className="card form-section" id="business">
+              <div className="form-section-heading"><div><h2>Business profile</h2><p>Only the studio owner can change workspace settings.</p></div></div>
+              <dl className="settings-details">
+                <div><dt>Business</dt><dd>{business.name}</dd></div>
+                <div><dt>Owner</dt><dd>{business.owner_name}</dd></div>
+                <div><dt>Contact</dt><dd>{business.phone || "Not provided"}</dd></div>
+                <div><dt>Location</dt><dd>{[business.city, business.state].filter(Boolean).join(", ") || "Not provided"}</dd></div>
+                <div><dt>Measurement unit</dt><dd>{measurementUnit === "cm" ? "Centimetres" : "Inches"}</dd></div>
+              </dl>
+            </section>
+          )}
           <section className="card form-section" id="security">
             <div className="form-section-heading"><div><h2>Account security</h2><p>Manage your sign-in credentials and active session.</p></div><LockKeyhole size={17} className="muted-icon" /></div>
             <div className="security-row">

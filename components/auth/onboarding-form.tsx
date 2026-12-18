@@ -16,7 +16,7 @@ export function OnboardingForm({
 }) {
   const [state, formAction] = useActionState(completeOnboardingAction, emptyAuthFormState);
   return (
-    <form className="auth-form" action={formAction} noValidate>
+    <form className="auth-form onboarding-form" action={formAction} noValidate>
       <p className="eyebrow">ONE LAST STEP</p>
       <h1>Tell us about your studio</h1>
       <p className="auth-subtitle">These details help tailor the workspace to your business.</p>
