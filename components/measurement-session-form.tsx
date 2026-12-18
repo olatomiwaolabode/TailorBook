@@ -17,7 +17,7 @@ export function MeasurementSessionForm() {
     <>
       <div className="page-heading">
         <div><p className="eyebrow"><Link href="/measurements" className="crumb-link">Measurements</Link><ChevronRight size={12} /> NEW SESSION</p><h1>Take measurements</h1></div>
-        <div className="field unit-field"><label htmlFor="unit">Measurement unit</label><select id="unit" value={unit} onChange={(event) => setUnit(event.target.value as "in" | "cm")}><option value="in">Inches (in)</option><option value="cm">Centimetres (cm)</option></select></div>
+        <div className="field unit-field"><label htmlFor="unit">Measurement unit</label><select id="unit" value={unit} onChange={(event) => setUnit(event.target.value === "cm" ? "cm" : "in")}><option value="in">Inches (in)</option><option value="cm">Centimetres (cm)</option></select></div>
       </div>
       <form className="measurement-form">
         <section className="card form-section">

@@ -16,12 +16,12 @@ export default function LoginPage() {
           <p className="auth-subtitle">Pick up where your craft left off.</p>
           <div className="auth-fields">
             <div className="field"><label htmlFor="email">Email address</label><input id="email" type="email" autoComplete="email" required placeholder="you@yourstudio.com" /></div>
-            <div className="field"><div className="label-row"><label htmlFor="password">Password</label><Link href="/reset-password">Forgot password?</Link></div><input id="password" type="password" autoComplete="current-password" required placeholder="Enter your password" /></div>
+            <div className="field"><label htmlFor="password">Password</label><input id="password" type="password" autoComplete="current-password" required placeholder="Enter your password" /><span className="field-hint">Ask your studio owner if you need help signing in.</span></div>
           </div>
           <button type="submit" className="button button-primary auth-submit">Sign in <ArrowRight size={15} /></button>
           <p className="auth-privacy"><ShieldCheck size={14} /> Your studio information stays private.</p>
         </form>
-        <p className="auth-footer">New to Aso Atelier? <Link href="/onboarding">Create your studio</Link></p>
+        <p className="auth-footer">A considered workspace for the work you do.</p>
       </section>
     </main>
   );

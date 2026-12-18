@@ -26,9 +26,9 @@ export default function DashboardPage() {
       <section className="studio-hero" aria-labelledby="welcome-title">
         <div className="hero-copy">
           <div className="hero-kicker">A BETTER WAY TO RUN YOUR STUDIO</div>
-          <h1 className="hero-title" id="welcome-title">Make room for the work <em>you love.</em></h1>
+          <h1 className="hero-title" id="welcome-title">Your craft, with more room <em>to breathe.</em></h1>
           <p className="hero-description">Your clients, fittings and creations, thoughtfully brought together in one place.</p>
-          <Link href="/customers/new" className="button button-primary hero-action">Set up your studio <ArrowUpRight size={15} /></Link>
+          <Link href="/customers/new" className="button button-primary hero-action">Add your first client <ArrowUpRight size={15} /></Link>
         </div>
         <div className="hero-art">
           <Image src="/atelier-editorial.svg" alt="Illustration of a finely patterned emerald garment on a dress form in a tailoring studio" fill priority sizes="(max-width: 520px) 100vw, 42vw" />
