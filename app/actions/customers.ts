@@ -14,6 +14,7 @@ import {
 } from "@/lib/customers/validation";
 import { formDataToObject } from "@/lib/auth/validation";
 import { localDateTimeToUtc } from "@/lib/customers/time";
+import { inspectCustomerImage } from "@/lib/customers/images";
 import { createClient } from "@/lib/supabase/server";
 
 type CustomerActionContext = {
@@ -36,6 +37,64 @@ async function getActionContext(): Promise<CustomerActionContext | CustomerActio
     return { status: "error", message: workspace.error ?? "Your studio workspace could not be loaded." };
   }
   return { supabase, businessId: workspace.businessId, userId: data.user.id };
+}
+
+export async function uploadCustomerAvatarAction(
+  _previousState: CustomerActionState,
+  formData: FormData,
+): Promise<CustomerActionState> {
+  const customerId = formData.get("customerId");
+  const photo = formData.get("photo");
+  if (typeof customerId !== "string" || !zUuid(customerId) || !(photo instanceof File)) {
+    return { status: "error", message: "Choose a customer and image before uploading." };
+  }
+  const inspected = await inspectCustomerImage(photo);
+  if (inspected.error || !inspected.image) {
+    return { status: "error", message: inspected.error ?? "This image could not be uploaded." };
+  }
+
+  const context = await getActionContext();
+  if (isActionState(context)) return context;
+
+  const { data: customer, error: customerError } = await context.supabase
+    .from("customers")
+    .select("avatar_path")
+    .eq("id", customerId)
+    .eq("business_id", context.businessId)
+    .eq("is_archived", false)
+    .maybeSingle();
+  if (customerError || !customer) {
+    if (customerError) console.error("Customer photo target lookup failed", { code: customerError.code });
+    return { status: "error", message: "This customer record is not available." };
+  }
+
+  const imagePath = `${context.businessId}/${customerId}/avatars/${crypto.randomUUID()}.${inspected.image.extension}`;
+  const { error: uploadError } = await context.supabase.storage
+    .from("customer-assets")
+    .upload(imagePath, inspected.image.bytes, { contentType: inspected.image.contentType, upsert: false });
+  if (uploadError) {
+    console.error("Customer photo upload failed", { code: uploadError.name });
+    return { status: "error", message: "We couldn’t upload this photo. Please try again." };
+  }
+
+  const { error: updateError } = await context.supabase
+    .from("customers")
+    .update({ avatar_path: imagePath, updated_at: new Date().toISOString() })
+    .eq("id", customerId)
+    .eq("business_id", context.businessId);
+  if (updateError) {
+    console.error("Customer photo record update failed", { code: updateError.code });
+    const { error: cleanupError } = await context.supabase.storage.from("customer-assets").remove([imagePath]);
+    if (cleanupError) console.error("Unattached customer photo cleanup failed", { code: cleanupError.name });
+    return { status: "error", message: "The photo uploaded but could not be attached to the customer record." };
+  }
+
+  if (customer.avatar_path) {
+    const { error: removeError } = await context.supabase.storage.from("customer-assets").remove([customer.avatar_path]);
+    if (removeError) console.error("Previous customer photo cleanup failed", { code: removeError.name });
+  }
+  revalidatePath(`/customers/${customerId}`);
+  return { status: "success", message: "Customer photo updated." };
 }
 
 function isActionState(value: CustomerActionContext | CustomerActionState): value is CustomerActionState {
@@ -312,6 +371,23 @@ export async function addCustomerStyleEntryAction(
   const context = await getActionContext();
   if (isActionState(context)) return context;
 
+  const photo = formData.get("photo");
+  let imagePath: string | null = null;
+  if (photo instanceof File && photo.size > 0) {
+    const inspected = await inspectCustomerImage(photo);
+    if (inspected.error || !inspected.image) {
+      return { status: "error", message: inspected.error ?? "This image could not be uploaded." };
+    }
+    imagePath = `${context.businessId}/${parsed.data.customerId}/styles/${crypto.randomUUID()}.${inspected.image.extension}`;
+    const { error: uploadError } = await context.supabase.storage
+      .from("customer-assets")
+      .upload(imagePath, inspected.image.bytes, { contentType: inspected.image.contentType, upsert: false });
+    if (uploadError) {
+      console.error("Customer style photo upload failed", { code: uploadError.name });
+      return { status: "error", message: "We couldn’t upload this reference image. Please try again." };
+    }
+  }
+
   const { error } = await context.supabase.from("customer_style_entries").insert({
     business_id: context.businessId,
     customer_id: parsed.data.customerId,
@@ -319,9 +395,14 @@ export async function addCustomerStyleEntryAction(
     category: parsed.data.category,
     title: parsed.data.title,
     description: parsed.data.description || null,
+    image_path: imagePath,
   });
   if (error) {
     console.error("Customer style entry creation failed", { code: error.code });
+    if (imagePath) {
+      const { error: cleanupError } = await context.supabase.storage.from("customer-assets").remove([imagePath]);
+      if (cleanupError) console.error("Unattached customer style photo cleanup failed", { code: cleanupError.name });
+    }
     return { status: "error", message: "We couldn’t save this style-book entry. Please try again." };
   }
 
