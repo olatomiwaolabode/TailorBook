@@ -1,18 +1,23 @@
 # TailorBook
 A personalised tailoring management system for managing customers, body measurements, measurement history, clothing orders, and payments — built with Next.js, TypeScript, Tailwind CSS, and Supabase.
-# TailorBook
+# Aso Atelier
 
-A mobile-first tailoring business management platform for Nigerian fashion businesses.
+A considered workspace for Nigerian fashion studios to manage clients, measurements, orders and payments.
 
 ## Current foundation
 
 - Next.js App Router and strict TypeScript
-- Tailwind CSS design system
+- Tailwind CSS design system with light and dark themes
 - Customer, order, measurement, payment, inventory and settings surfaces
 - Nigerian Naira, Africa/Lagos and inch/centimetre conventions
 - Minor-unit money calculation helpers
 - Supabase authentication-ready browser and server clients
 - PostgreSQL tenant schema and row-level security migration
+- Responsive studio navigation and keyboard-friendly page search
+
+The current interface is a design and application foundation. Business workflows
+are not connected to a live Supabase project yet; dashboard values therefore
+remain intentionally unpopulated rather than showing invented activity.
 
 ## Local setup
 

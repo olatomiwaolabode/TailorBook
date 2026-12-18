@@ -5,7 +5,7 @@ export default function LoginPage() {
   return (
     <main style={{ minHeight: "100vh", display: "grid", placeItems: "center", padding: 20 }}>
       <form className="card panel" style={{ width: "min(420px,100%)" }}>
-        <div className="brand" style={{ marginBottom: 20, padding: 0 }}><span className="brand-mark"><Scissors size={19} /></span><span>TailorBook</span></div>
+        <div className="brand" style={{ marginBottom: 20, padding: 0 }}><span className="brand-mark"><Scissors size={19} /></span><span className="brand-lockup"><span className="brand-name">aso atelier</span><span className="brand-caption">STUDIO MANAGEMENT</span></span></div>
         <p className="eyebrow">Welcome back</p>
         <h1>Sign in to your business</h1>
         <div className="form-grid" style={{ gridTemplateColumns: "1fr", marginTop: 22 }}>
