@@ -55,11 +55,13 @@ export function SubmitButton({
   children,
   pendingText,
   variant = "primary",
+  disabled = false,
 }: {
   children: React.ReactNode;
   pendingText: string;
   variant?: "primary" | "secondary";
+  disabled?: boolean;
 }) {
   const { pending } = useFormStatus();
-  return <button type="submit" className={`button button-${variant} auth-submit`} disabled={pending}>{pending ? pendingText : children}</button>;
+  return <button type="submit" className={`button button-${variant} auth-submit`} disabled={pending || disabled}>{pending ? pendingText : children}</button>;
 }

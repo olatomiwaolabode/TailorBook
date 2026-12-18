@@ -1,7 +1,12 @@
 alter table public.customers
   add column preferred_contact_method text not null default 'whatsapp'
     check (preferred_contact_method in ('whatsapp', 'phone', 'email')),
-  add column avatar_path text;
+  add column avatar_path text,
+  add constraint customer_avatar_path_scope_check check (
+    avatar_path is null
+    or left(avatar_path, length(business_id::text || '/' || id::text || '/'))
+      = business_id::text || '/' || id::text || '/'
+  );
 
 create or replace function public.generate_customer_number()
 returns trigger
@@ -75,6 +80,11 @@ create table public.customer_style_entries (
   description text check (char_length(description) <= 2000),
   image_path text,
   created_at timestamptz not null default now(),
+  check (
+    image_path is null
+    or left(image_path, length(business_id::text || '/' || customer_id::text || '/'))
+      = business_id::text || '/' || customer_id::text || '/'
+  ),
   foreign key (business_id, customer_id)
     references public.customers (business_id, id) on delete cascade,
   foreign key (business_id, created_by)
