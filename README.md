@@ -9,8 +9,8 @@ A workspace for tailoring studios to manage customers, measurements, orders and 
 - PostgreSQL tenant schema with row-level security
 - Responsive Material Design 3-inspired interface with light and dark themes
 
-Customer records, customer history, and order, measurement and payment creation
-use tenant-scoped Supabase data. The dashboard and some operational list pages
+Customer records, customer history, order, measurement and payment creation,
+and the dashboard use tenant-scoped Supabase data. Some operational list pages
 remain a UI foundation; they intentionally do not display invented business
 data.
 
@@ -41,11 +41,14 @@ service-role key in browser code or commit credentials.
    - `supabase/migrations/20261218000000_initial_tailorbook.sql`
    - `supabase/migrations/20261219000000_auth_and_tenant_hardening.sql`
    - `supabase/migrations/20261219010000_customer_management.sql`
+   - `supabase/migrations/20261219020000_dashboard_analytics.sql`
    The customer-management migration adds customer history tables, the private
    `customer-assets` storage bucket, tenant-scoped customer directory view, and
    transactional order/measurement creation functions. Back up the database
    before applying it, and verify the resulting policies and functions in a
    non-production project first.
+   The dashboard migration adds an authenticated, workspace-scoped analytics
+   function and indexes for dashboard delivery and activity queries.
    If the project already has Auth users or business records, explicitly map
    those existing accounts to the correct business membership before launch.
    The provisioning trigger only creates a workspace for newly registered
