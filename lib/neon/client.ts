@@ -215,7 +215,10 @@ export function createClient() {
             return { data: null, error: null as { name: string; message: string } | null };
           },
           async createSignedUrl(path: string, _expiresIn: number) {
-            return { data: { signedUrl: `/api/customer-assets/${encodeURIComponent(path)}` }, error: null };
+            return {
+              data: { signedUrl: `/api/customer-assets/${encodeURIComponent(path)}` },
+              error: null as { name: string; message: string } | null,
+            };
           },
         };
       },
