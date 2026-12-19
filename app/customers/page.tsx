@@ -131,7 +131,7 @@ export default async function CustomersPage({
 
   const customers = directoryResult.data ?? [];
   const pageCount = Math.max(1, Math.ceil((directoryResult.count ?? 0) / pageSize));
-  const rowsWithAvatars = await Promise.all(customers.map(async (customer) => {
+  const rowsWithAvatars = await Promise.all(customers.map(async (customer: any) => {
     if (!customer.avatar_path) return { ...customer, avatarUrl: null };
     const { data, error } = await supabase.storage.from("customer-assets").createSignedUrl(customer.avatar_path, 600);
     if (error) console.error("Could not create customer photo URL", { code: error.name });

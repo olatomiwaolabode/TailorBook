@@ -163,7 +163,7 @@ export default async function CustomerProfilePage({
   const garmentNames = new Map((garmentsResult.data ?? []).map((garment: any) => [garment.id, garment.name]));
   const measurementFields = new Map((fieldsResult.data ?? []).map((field: any) => [field.id, field]));
   const valuesByProfile = new Map<string, typeof measurementValues>();
-  for (const measurement of measurementValues) {
+  for (const measurement of measurementValues as any[]) {
     const records = valuesByProfile.get(measurement.profile_id) ?? [];
     records.push(measurement);
     valuesByProfile.set(measurement.profile_id, records);
