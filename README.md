@@ -5,8 +5,8 @@ A workspace for tailoring studios to manage customers, measurements, orders and 
 ## Stack
 
 - Next.js App Router, React and strict TypeScript
-- Supabase Auth with server-side sessions and HTTP-only cookies
-- PostgreSQL tenant schema with row-level security
+- Neon PostgreSQL with server-side Better Auth sessions
+- PostgreSQL tenant schema with application-level tenant scoping
 - Responsive Material Design 3-inspired interface with light and dark themes
 
 Customer records, customer history, order, measurement and payment creation,

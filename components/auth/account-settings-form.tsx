@@ -41,7 +41,7 @@ export function AccountSettingsForm({
           <input id="phone" name="phone" type="tel" autoComplete="tel" maxLength={32} defaultValue={initialValues.phone} aria-invalid={Boolean(state.fieldErrors?.phone)} aria-describedby={state.fieldErrors?.phone ? "phone-error" : undefined} />
           <FieldError state={state} name="phone" />
         </div>
-        <div className="field"><label htmlFor="accountEmail">Account email</label><input id="accountEmail" type="email" value={email} readOnly /><span className="field-hint">Email changes are managed through Supabase account verification.</span></div>
+        <div className="field"><label htmlFor="accountEmail">Account email</label><input id="accountEmail" type="email" value={email} readOnly /><span className="field-hint">Email changes are managed through Better Auth account verification.</span></div>
         <div className="field"><label htmlFor="address">Studio address</label><input id="address" name="address" autoComplete="street-address" maxLength={240} defaultValue={initialValues.address} /></div>
         <div className="field"><label htmlFor="city">City</label><input id="city" name="city" autoComplete="address-level2" maxLength={100} defaultValue={initialValues.city} /></div>
         <div className="field"><label htmlFor="state">State</label><input id="state" name="state" autoComplete="address-level1" maxLength={80} defaultValue={initialValues.state} /></div>

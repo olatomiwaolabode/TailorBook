@@ -50,7 +50,7 @@ export function ResetPasswordForm() {
     <form className="auth-form" action={formAction} noValidate>
       <p className="eyebrow">ACCOUNT RECOVERY</p>
       <h1>Choose a new password</h1>
-      <p className="auth-subtitle">Use at least 12 characters. Reset links are single-use and expire according to your Supabase Auth settings.</p>
+      <p className="auth-subtitle">Use at least 12 characters. Reset links are single-use and expire according to your account security settings.</p>
       <div className="auth-fields">
         <PasswordField name="password" label="New password" state={state} autoComplete="new-password" />
         <PasswordField name="confirmPassword" label="Confirm new password" state={state} autoComplete="new-password" />
