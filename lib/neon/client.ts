@@ -22,6 +22,7 @@ class QueryBuilder {
   private rangeLimit: number | null = null;
   private countExact = false;
   private headOnly = false;
+  private rangeOffset: number | null = null;
 
   constructor(private table: string) {}
 
@@ -56,11 +57,28 @@ class QueryBuilder {
   lt(column: string, value: unknown) { this.filters.push({ column, operator: "<", value }); return this; }
   lte(column: string, value: unknown) { this.filters.push({ column, operator: "<=", value }); return this; }
   in(column: string, values: unknown[]) { this.filters.push({ column, operator: "IN", value: values }); return this; }
+  ilike(column: string, value: unknown) { this.filters.push({ column, operator: "ILIKE", value }); return this; }
+  is(column: string, value: unknown) { this.filters.push({ column, operator: value === null ? "IS" : "=", value }); return this; }
+  or(expression: string) {
+    const parts = expression.split(",");
+    for (const part of parts) {
+      const match = /^([^\.]+)\.(ilike|eq)\.(.+)$/.exec(part);
+      if (!match) continue;
+      const value = match[3].replace(/^%|%$/g, "");
+      this.filters.push({ column: match[1], operator: match[2] === "ilike" ? "ILIKE" : "=", value: match[2] === "ilike" ? `%${value}%` : value });
+    }
+    return this;
+  }
   order(column: string, options?: { ascending?: boolean }) {
     this.orders.push({ column, ascending: options?.ascending !== false });
     return this;
   }
   limit(value: number) { this.rangeLimit = value; return this; }
+  range(start: number, end: number) {
+    this.rangeOffset = start;
+    this.rangeLimit = end - start + 1;
+    return this;
+  }
 
   private buildWhere(parameters: unknown[]) {
     if (!this.filters.length) return { sql: "", parameters };
@@ -72,6 +90,9 @@ class QueryBuilder {
         clauses.push(`${safeIdentifier(filter.column)} IN (${placeholders.join(", ")})`);
       } else if (filter.value === null) {
         clauses.push(`${safeIdentifier(filter.column)} ${filter.operator === "=" ? "IS" : "IS NOT"} NULL`);
+      } else if (filter.operator === "ILIKE") {
+        parameters.push(filter.value);
+        clauses.push(`${safeIdentifier(filter.column)} ILIKE $${parameters.length}`);
       } else {
         parameters.push(filter.value);
         clauses.push(`${safeIdentifier(filter.column)} ${filter.operator} $${parameters.length}`);
@@ -87,9 +108,11 @@ class QueryBuilder {
       if (this.action === "insert") {
         const rows = Array.isArray(this.values) ? this.values : [this.values];
         if (!rows.length) return { data: null, count: null, error: null };
-        const keys = Object.keys(rows[0]);
+        const firstRow = rows[0];
+        if (!firstRow) return { data: null, count: null, error: null };
+        const keys = Object.keys(firstRow);
         const placeholders: string[] = [];
-        rows.forEach((row, rowIndex) => {
+        (rows as Record<string, unknown>[]).forEach((row) => {
           const rowPlaceholders = keys.map((key) => {
             parameters.push(row[key] === undefined ? null : row[key]);
             return `$${parameters.length}`;
@@ -124,6 +147,10 @@ class QueryBuilder {
       if (this.rangeLimit !== null) {
         parameters.push(this.rangeLimit);
         sql += ` LIMIT $${parameters.length}`;
+      }
+      if (this.rangeOffset !== null) {
+        parameters.push(this.rangeOffset);
+        sql += ` OFFSET $${parameters.length}`;
       }
       if (this.headOnly) sql = `SELECT 1 FROM ${table}${where.sql} LIMIT 1`;
 
@@ -172,7 +199,7 @@ export function createClient() {
     storage: {
       from(_bucket: string) {
         return {
-          async upload(path: string, bytes: Uint8Array, options?: { contentType?: string }) {
+          async upload(path: string, bytes: Uint8Array, options?: { contentType?: string; upsert?: boolean }) {
             try {
               await neonPool.query(
                 `INSERT INTO customer_assets(path, content_type, data) VALUES ($1, $2, $3) ON CONFLICT (path) DO UPDATE SET content_type = EXCLUDED.content_type, data = EXCLUDED.data`,
@@ -185,7 +212,7 @@ export function createClient() {
           },
           async remove(paths: string[]) {
             await neonPool.query(`DELETE FROM customer_assets WHERE path = ANY($1::text[])`, [paths]);
-            return { data: null, error: null };
+            return { data: null, error: null as { name: string; message: string } | null };
           },
           async createSignedUrl(path: string, _expiresIn: number) {
             return { data: { signedUrl: `/api/customer-assets/${encodeURIComponent(path)}` }, error: null };
@@ -211,7 +238,7 @@ export function createClient() {
               `INSERT INTO order_items(business_id, order_id, description, quantity, unit_price_minor) VALUES ($1,$2,$3,$4,$5)`,
               [args.p_business_id, order.rows[0].id, args.p_description, args.p_quantity, args.p_unit_price_minor],
             );
-            if (BigInt(String(args.p_deposit_minor)) > 0n) {
+            if (BigInt(String(args.p_deposit_minor)) > BigInt(0)) {
               await client.query(
                 `INSERT INTO payments(business_id, customer_id, order_id, amount_minor, method, status, recorded_by) VALUES ($1,$2,$3,$4,$5,'Recorded',$6)`,
                 [args.p_business_id, args.p_customer_id, order.rows[0].id, args.p_deposit_minor, args.p_payment_method, args.p_created_by],
@@ -291,9 +318,6 @@ export function createClient() {
           };
         }
 
-        export async function createReadOnlyClient() {
-          return createClient();
-        }
         const result = await neonPool.query(`SELECT * FROM public.${name}($1)`, [args]);
         return { data: result.rows[0] ?? null, error: null };
       } catch (error) {
@@ -301,4 +325,8 @@ export function createClient() {
       }
     },
   };
+}
+
+export async function createReadOnlyClient() {
+  return createClient();
 }
