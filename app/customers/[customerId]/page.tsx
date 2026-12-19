@@ -368,7 +368,7 @@ export default async function CustomerProfilePage({
           </section>
 
           <section className="card customer-section" id="style-book">
-            <div className="customer-section-heading"><div><p className="eyebrow">TAILORBOOK STYLE BOOK</p><h2>Style preferences</h2></div><Shirt size={17} className="muted-icon" /></div>
+            <div className="customer-section-heading"><div><p className="eyebrow">TAPEVAULT STYLE BOOK</p><h2>Style preferences</h2></div><Shirt size={17} className="muted-icon" /></div>
             {styleWithUrls.length ? (
               <div className="style-book-grid">
                 {styleWithUrls.map((style: any) => (

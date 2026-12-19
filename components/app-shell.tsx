@@ -110,9 +110,9 @@ export function AppShell({
       {mobileMenuOpen && <button className="drawer-backdrop" aria-label="Close navigation" onClick={() => setMobileMenuOpen(false)} />}
       <aside className={`sidebar ${mobileMenuOpen ? "sidebar-open" : ""}`} aria-label="Primary navigation">
         <div className="brand-row">
-          <Link href="/dashboard" className="brand" aria-label="Aso Atelier home" onClick={() => setMobileMenuOpen(false)}>
+          <Link href="/dashboard" className="brand" aria-label="TapeVault home" onClick={() => setMobileMenuOpen(false)}>
               <span className="brand-mark"><Scissors size={19} strokeWidth={1.8} /></span>
-              <span className="brand-lockup"><span className="brand-name">aso atelier</span><span className="brand-caption">STUDIO MANAGEMENT</span></span>
+              <span className="brand-lockup"><span className="brand-name">TapeVault</span><span className="brand-caption">STUDIO MANAGEMENT</span></span>
           </Link>
           <button className="sidebar-close" aria-label="Close menu" onClick={() => setMobileMenuOpen(false)}><X size={18} /></button>
         </div>

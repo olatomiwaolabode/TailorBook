@@ -1,4 +1,4 @@
-# Aso Atelier
+# TapeVault
 
 A workspace for tailoring studios to manage customers, measurements, orders and payments.
 
@@ -10,7 +10,7 @@ A workspace for tailoring studios to manage customers, measurements, orders and 
 - Responsive Material Design 3-inspired interface with light and dark themes
 
 Customer records, customer history, order, measurement and payment creation,
-and the dashboard use tenant-scoped Supabase data. Some operational list pages
+and the dashboard use tenant-scoped Neon data. Some operational list pages
 remain a UI foundation; they intentionally do not display invented business
 data.
 
@@ -39,7 +39,7 @@ Set these values in `.env.local`:
 4. Set `NEXT_PUBLIC_SITE_URL` to that environment's exact canonical origin.
 5. Configure `RESEND_API_KEY` and `EMAIL_FROM` for production email delivery.
 
-New signups create their Better Auth account and TailorBook profile, business,
+New signups create their Better Auth account and TapeVault profile, business,
 Owner role and membership through the Neon-backed registration action.
 
 ## Validation

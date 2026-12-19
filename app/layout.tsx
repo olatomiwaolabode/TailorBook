@@ -10,8 +10,8 @@ const roboto = Roboto({
 
 export const metadata: Metadata = {
   title: {
-    default: "Aso Atelier",
-    template: "%s · Aso Atelier",
+    default: "TapeVault",
+    template: "%s · TapeVault",
   },
   description: "A considered workspace for Nigerian fashion studios.",
 };

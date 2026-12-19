@@ -28,7 +28,7 @@ export function LoginForm({ nextPath, notice }: { nextPath: string; notice?: str
       <ActionMessage state={state} />
       <SubmitButton pendingText="Signing in…">Sign in</SubmitButton>
       <p className="auth-privacy">Your workspace is private to your business.</p>
-      <p className="auth-footer">New to Aso Atelier? <Link href="/register">Create an account</Link></p>
+      <p className="auth-footer">New to TapeVault? <Link href="/register">Create an account</Link></p>
     </form>
   );
 }

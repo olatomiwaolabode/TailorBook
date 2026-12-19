@@ -27,7 +27,7 @@ export const auth = betterAuth({
           body: JSON.stringify({
             from: process.env.EMAIL_FROM,
             to: user.email,
-            subject: "Verify your TailorBook account",
+            subject: "Verify your TapeVault account",
             html: `<p>Verify your account by <a href="${url}">clicking here</a>.</p>`,
           }),
         });

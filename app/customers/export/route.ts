@@ -78,7 +78,7 @@ export async function GET() {
   return new Response(body, {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": 'attachment; filename="aso-atelier-customers.csv"',
+      "Content-Disposition": 'attachment; filename="tapevault-customers.csv"',
       "Cache-Control": "private, no-store",
     },
   });
