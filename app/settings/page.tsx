@@ -4,7 +4,7 @@ import { AppLayout } from "@/components/app-layout";
 import { AccountSettingsForm } from "@/components/auth/account-settings-form";
 import { Building2, KeyRound, LockKeyhole } from "lucide-react";
 import { requireUser } from "@/lib/auth/session";
-import { createReadOnlyClient } from "@/lib/supabase/server";
+import { createReadOnlyClient } from "@/lib/neon/client";
 
 export default async function SettingsPage() {
   const user = await requireUser();

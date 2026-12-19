@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { AuthLayout } from "@/components/auth/auth-layout";
 import { OnboardingForm } from "@/components/auth/onboarding-form";
 import { requireUser } from "@/lib/auth/session";
-import { createReadOnlyClient } from "@/lib/supabase/server";
+import { createReadOnlyClient } from "@/lib/neon/client";
 
 function metadataText(value: unknown) {
   return typeof value === "string" ? value.trim() : "";

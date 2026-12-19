@@ -14,8 +14,8 @@ import {
   type AuthFormState,
 } from "@/lib/auth/validation";
 import { safeNextPath } from "@/lib/auth/redirects";
-import { getAuthCallbackUrl } from "@/lib/supabase/config";
-import { createClient } from "@/lib/supabase/server";
+import { getAuthCallbackUrl } from "@/lib/auth/config";
+import { createClient } from "@/lib/neon/client";
 
 const genericRegistrationError = "We couldn’t complete registration. Check your details or try signing in.";
 
