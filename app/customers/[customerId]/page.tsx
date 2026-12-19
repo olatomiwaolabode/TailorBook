@@ -122,8 +122,8 @@ export default async function CustomerProfilePage({
   const fittings = fittingsResult.data ?? [];
   const reminders = remindersResult.data ?? [];
   const styles = stylesResult.data ?? [];
-  const orderIds = orders.map((order) => order.id);
-  const profileIds = profiles.map((profile) => profile.id);
+  const orderIds = orders.map((order: any) => order.id);
+  const profileIds = profiles.map((profile: any) => profile.id);
 
   const [statusHistoryResult, orderItemsResult, measurementValuesResult] = await Promise.all([
     orderIds.length
@@ -144,8 +144,8 @@ export default async function CustomerProfilePage({
 
   const orderItems = orderItemsResult.data ?? [];
   const measurementValues = measurementValuesResult.data ?? [];
-  const garmentIds = [...new Set(orderItems.map((item) => item.garment_id).filter(Boolean))];
-  const fieldIds = [...new Set(measurementValues.map((measurement) => measurement.field_id))];
+  const garmentIds = [...new Set(orderItems.map((item: any) => item.garment_id).filter(Boolean))];
+  const fieldIds = [...new Set(measurementValues.map((measurement: any) => measurement.field_id))];
   const [garmentsResult, fieldsResult] = await Promise.all([
     garmentIds.length
       ? supabase.from("garments").select("id, name").eq("business_id", businessId).in("id", garmentIds)
@@ -160,15 +160,15 @@ export default async function CustomerProfilePage({
     throw new Error("Customer history labels could not be loaded.");
   }
 
-  const garmentNames = new Map((garmentsResult.data ?? []).map((garment) => [garment.id, garment.name]));
-  const measurementFields = new Map((fieldsResult.data ?? []).map((field) => [field.id, field]));
+  const garmentNames = new Map((garmentsResult.data ?? []).map((garment: any) => [garment.id, garment.name]));
+  const measurementFields = new Map((fieldsResult.data ?? []).map((field: any) => [field.id, field]));
   const valuesByProfile = new Map<string, typeof measurementValues>();
   for (const measurement of measurementValues) {
     const records = valuesByProfile.get(measurement.profile_id) ?? [];
     records.push(measurement);
     valuesByProfile.set(measurement.profile_id, records);
   }
-  const orderNames = new Map(orders.map((order) => [order.id, order.order_number]));
+  const orderNames = new Map(orders.map((order: any) => [order.id, order.order_number]));
   const signedAvatar = customer.avatar_path
     ? await supabase.storage.from("customer-assets").createSignedUrl(customer.avatar_path, 600)
     : null;
@@ -184,62 +184,62 @@ export default async function CustomerProfilePage({
     { id: "customer-created", title: "Customer added", at: customer.created_at, kind: "customer" as const },
     ...(activitiesResult.data ?? [])
       .filter((activity) => activity.action !== "created")
-      .map((activity) => ({
+      .map((activity: any) => ({
         id: `customer-activity-${activity.id}`,
         title: activity.action === "updated" ? "Customer details updated" : "Customer activity",
         at: activity.created_at,
         kind: "customer" as const,
       })),
-    ...orders.map((order) => ({
+    ...orders.map((order: any) => ({
       id: `order-${order.id}`,
       title: `Order ${order.order_number} created`,
       detail: order.status,
       at: order.created_at,
       kind: "order" as const,
     })),
-    ...(statusHistoryResult.data ?? []).map((entry) => ({
+    ...(statusHistoryResult.data ?? []).map((entry: any) => ({
       id: `order-status-${entry.id}`,
       title: `Order ${orderNames.get(entry.order_id) ?? "status"} · ${entry.status}`,
       detail: entry.note || undefined,
       at: entry.created_at,
       kind: "order" as const,
     })),
-    ...payments.map((payment) => ({
+    ...payments.map((payment: any) => ({
       id: `payment-${payment.id}`,
       title: "Payment recorded",
       detail: `${formatNairaMinor(payment.amount_minor)} · ${payment.method} · ${payment.status}`,
       at: payment.paid_at,
       kind: "payment" as const,
     })),
-    ...profiles.map((profile) => ({
+    ...profiles.map((profile: any) => ({
       id: `measurement-${profile.id}`,
       title: "Measurements recorded",
       detail: [profile.name, profile.garment_type].filter(Boolean).join(" · "),
       at: profile.taken_at,
       kind: "measurement" as const,
     })),
-    ...fittings.map((fitting) => ({
+    ...fittings.map((fitting: any) => ({
       id: `fitting-${fitting.id}`,
       title: `Fitting ${fitting.status.toLowerCase()}`,
       detail: `${fitting.fitting_type}${fitting.order_id ? ` · Order ${orderNames.get(fitting.order_id) ?? ""}` : ""}`,
       at: fitting.scheduled_at,
       kind: "fitting" as const,
     })),
-    ...notes.map((note) => ({
+    ...notes.map((note: any) => ({
       id: `note-${note.id}`,
       title: "Customer note added",
       detail: note.content,
       at: note.created_at,
       kind: "note" as const,
     })),
-    ...styleWithUrls.map((style) => ({
+    ...styleWithUrls.map((style: any) => ({
       id: `style-${style.id}`,
       title: "Style-book entry saved",
       detail: style.title,
       at: style.created_at,
       kind: "style" as const,
     })),
-    ...reminders.map((reminder) => ({
+    ...reminders.map((reminder: any) => ({
       id: `reminder-${reminder.id}`,
       title: "Customer reminder created",
       detail: reminder.title,
@@ -302,14 +302,14 @@ export default async function CustomerProfilePage({
             <div className="customer-section-heading"><div><p className="eyebrow">FIT HISTORY</p><h2>Measurements</h2></div><Link href={`/measurements/new?customerId=${customer.id}`} className="button button-secondary"><Plus size={14} /> Add measurements</Link></div>
             {profiles.length ? (
               <div className="measurement-profile-list">
-                {profiles.map((profile, index) => {
+                {profiles.map((profile: any, index: number) => {
                   const measurements = valuesByProfile.get(profile.id) ?? [];
                   return (
                     <details className="measurement-profile-entry" key={profile.id} open={index === 0}>
                       <summary><span><b>{profile.name}</b><small>{profile.garment_type || "General profile"} · {formatCustomerDate(profile.taken_at)}</small></span><span className="badge badge-neutral">{profile.unit}</span></summary>
                       {measurements.length ? (
                         <div className="measurement-value-grid">
-                          {measurements.map((measurement) => {
+                          {measurements.map((measurement: any) => {
                             const field = measurementFields.get(measurement.field_id);
                             return <div key={measurement.id}><span>{field?.name || "Measurement"}</span><b>{measurement.value} {measurement.unit}</b></div>;
                           })}
@@ -327,10 +327,10 @@ export default async function CustomerProfilePage({
             <div className="customer-section-heading"><div><p className="eyebrow">WORK IN PROGRESS & HISTORY</p><h2>Orders</h2></div><Link href={`/orders/new?customerId=${customer.id}`} className="button button-secondary"><Plus size={14} /> Create order</Link></div>
             {orders.length ? (
               <div className="customer-history-list">
-                {orders.map((order) => {
+                {orders.map((order: any) => {
                   const items = orderItems.filter((item) => item.order_id === order.id);
-                  const garmentNamesForOrder = items.map((item) => item.garment_id ? garmentNames.get(item.garment_id) : null).filter(Boolean);
-                  const description = [...garmentNamesForOrder, ...items.map((item) => item.description).filter(Boolean)].join(", ");
+                  const garmentNamesForOrder = items.map((item: any) => item.garment_id ? garmentNames.get(item.garment_id) : null).filter(Boolean);
+                  const description = [...garmentNamesForOrder, ...items.map((item: any) => item.description).filter(Boolean)].join(", ");
                   return (
                     <article className="customer-history-row" key={order.id}>
                       <span className="history-icon order"><Scissors size={16} /></span>
@@ -348,7 +348,7 @@ export default async function CustomerProfilePage({
             <div className="customer-section-heading"><div><p className="eyebrow">PAYMENT RECORDS</p><h2>Payments</h2></div><Link href={`/payments/new?customerId=${customer.id}`} className="button button-secondary"><Plus size={14} /> Record payment</Link></div>
             {payments.length ? (
               <div className="customer-history-list">
-                {payments.map((payment) => (
+                {payments.map((payment: any) => (
                   <article className="customer-history-row" key={payment.id}>
                     <span className="history-icon payment"><CircleDollarSign size={16} /></span>
                     <span className="customer-history-copy"><b>{payment.reference || `Payment ${payment.id.slice(0, 8)}`}</b><small>{formatCustomerDate(payment.paid_at)} · {payment.method}</small></span>
@@ -363,7 +363,7 @@ export default async function CustomerProfilePage({
           <section className="card customer-section" id="notes">
             <div className="customer-section-heading"><div><p className="eyebrow">PRIVATE TO YOUR STUDIO</p><h2>Customer notes</h2></div><UserRound size={17} className="muted-icon" /></div>
             {customer.notes && <div className="legacy-customer-note"><b>Profile note</b><p>{customer.notes}</p></div>}
-            {notes.length ? <div className="customer-notes-list">{notes.map((note) => <article key={note.id}><p>{note.content}</p><small>{formatCustomerDate(note.created_at)}</small></article>)}</div> : !customer.notes && <div className="section-empty"><Pencil size={18} /><p>No customer notes yet.</p><span>Save preferences, fitting instructions or special requests.</span></div>}
+            {notes.length ? <div className="customer-notes-list">{notes.map((note: any) => <article key={note.id}><p>{note.content}</p><small>{formatCustomerDate(note.created_at)}</small></article>)}</div> : !customer.notes && <div className="section-empty"><Pencil size={18} /><p>No customer notes yet.</p><span>Save preferences, fitting instructions or special requests.</span></div>}
             <CustomerNoteForm customerId={customer.id} />
           </section>
 
@@ -371,7 +371,7 @@ export default async function CustomerProfilePage({
             <div className="customer-section-heading"><div><p className="eyebrow">TAILORBOOK STYLE BOOK</p><h2>Style preferences</h2></div><Shirt size={17} className="muted-icon" /></div>
             {styleWithUrls.length ? (
               <div className="style-book-grid">
-                {styleWithUrls.map((style) => (
+                {styleWithUrls.map((style: any) => (
                   <article className="style-book-entry" key={style.id}>
                     {style.imageUrl ? <Image src={style.imageUrl} alt={style.title} width={480} height={320} unoptimized /> : <span className="style-book-icon"><Shirt size={22} /></span>}
                     <div><span className="badge badge-neutral">{style.category}</span><h3>{style.title}</h3>{style.description && <p>{style.description}</p>}<small>{formatCustomerDate(style.created_at)}</small></div>
@@ -388,7 +388,7 @@ export default async function CustomerProfilePage({
             <div className="customer-section-heading"><div><p className="eyebrow">FOLLOW THROUGH</p><h2>Reminders</h2></div><CalendarClock size={17} className="muted-icon" /></div>
             {reminders.length ? (
               <div className="customer-reminder-list">
-                {reminders.map((reminder) => (
+                {reminders.map((reminder: any) => (
                   <article className={`customer-reminder ${reminder.completed_at ? "completed" : ""}`} key={reminder.id}>
                     <span className="reminder-dot" />
                     <span><b>{reminder.title}</b><small>{formatCustomerDate(reminder.due_at, { hour: "numeric", minute: "2-digit" })} · {reminder.reminder_type.replace("_", " ")}</small>{reminder.note && <small>{reminder.note}</small>}</span>
@@ -404,7 +404,7 @@ export default async function CustomerProfilePage({
             <div className="customer-section-heading"><div><p className="eyebrow">RECENT EVENTS</p><h2>Activity</h2></div><Clock3 size={17} className="muted-icon" /></div>
             {activities.length ? (
               <ol className="customer-timeline">
-                {activities.map((activity) => (
+                {activities.map((activity: any) => (
                   <li className="timeline-item" key={activity.id}>
                     <span className={`timeline-marker ${activity.kind}`} />
                     <div><b>{activity.title}</b>{activity.detail && <p>{activity.detail}</p>}<small>{formatCustomerDate(activity.at, { hour: "numeric", minute: "2-digit" })}</small></div>

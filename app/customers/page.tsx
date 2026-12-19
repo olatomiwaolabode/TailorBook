@@ -202,7 +202,7 @@ export default async function CustomersPage({
               <table className="customer-table">
                 <thead><tr><th>Customer</th><th>Phone number</th><th>Orders</th><th>Last order</th><th>Outstanding balance</th><th>Last activity</th><th><span className="visually-hidden">Actions</span></th></tr></thead>
                 <tbody>
-                  {rowsWithAvatars.map((customer) => {
+                  {rowsWithAvatars.map((customer: any) => {
                     const whatsappUrl = toWhatsAppUrl(customer.phone);
                     return (
                       <tr key={customer.id}>
@@ -220,7 +220,7 @@ export default async function CustomersPage({
               </table>
             </div>
             <div className="customer-mobile-list">
-              {rowsWithAvatars.map((customer) => {
+              {rowsWithAvatars.map((customer: any) => {
                 const whatsappUrl = toWhatsAppUrl(customer.phone);
                 return (
                   <article className="customer-mobile-card" key={customer.id}>

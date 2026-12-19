@@ -225,8 +225,8 @@ export async function importCustomersAction(
     return { status: "error", message: "We couldn’t check imported records for duplicates." };
   }
 
-  const existingPhones = new Set((phoneResult.data ?? []).map((customer) => customer.phone));
-  const existingEmails = new Set((emailResult.data ?? []).map((customer) => customer.email?.toLowerCase()));
+  const existingPhones = new Set((phoneResult.data ?? []).map((customer: any) => customer.phone));
+  const existingEmails = new Set((emailResult.data ?? []).map((customer: any) => customer.email?.toLowerCase()));
   const seenPhones = new Set<string>();
   const seenEmails = new Set<string>();
   const duplicateRows: number[] = [];

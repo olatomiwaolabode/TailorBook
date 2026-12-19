@@ -51,7 +51,7 @@ export async function GET() {
         return;
       }
 
-      controller.enqueue(encoder.encode(data.map((customer) => csvRow([
+      controller.enqueue(encoder.encode(data.map((customer: any) => csvRow([
         customer.customer_number,
         customer.full_name,
         customer.phone,

@@ -20,7 +20,7 @@ export default async function NewPaymentPage({
     console.error("New payment customer list query failed", { code: customerError.code });
     throw new Error("The customer list could not be loaded.");
   }
-  const customerIds = (customers ?? []).map((customer) => customer.id);
+  const customerIds = (customers ?? []).map((customer: any) => customer.id);
   const [ordersResult, businessResult] = await Promise.all([
     customerIds.length
       ? supabase.from("orders").select("id, order_number, customer_id").eq("business_id", businessId).in("customer_id", customerIds).order("created_at", { ascending: false })
