@@ -26,6 +26,7 @@ Set these values in `.env.local`:
 
 - `DATABASE_URL`: your Neon PostgreSQL connection string.
 - `BETTER_AUTH_SECRET`: a long random secret used to sign sessions.
+- `BETTER_AUTH_URL`: the canonical app origin used by Better Auth.
 - `NEXT_PUBLIC_SITE_URL`: the canonical app origin, such as `http://localhost:3000`.
 - `RESEND_API_KEY` and `EMAIL_FROM`: optional Resend configuration for verification and recovery emails.
 
