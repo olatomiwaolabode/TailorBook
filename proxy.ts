@@ -19,7 +19,7 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  if (!isPublic && session.user && !session.user.emailVerified) {
+  if (!isPublic && session?.user && !session.user.emailVerified) {
     return NextResponse.redirect(new URL("/verify-email", request.url));
   }
 

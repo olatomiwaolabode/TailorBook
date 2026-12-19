@@ -37,9 +37,9 @@ export default async function OnboardingPage() {
   return (
     <AuthLayout>
       <OnboardingForm initialValues={{
-        businessName: business?.name || metadataText(user.user_metadata?.business_name),
-        ownerName: profile?.display_name || business?.owner_name || metadataText(user.user_metadata?.display_name),
-        phone: profile?.phone || business?.phone || metadataText(user.user_metadata?.phone),
+        businessName: business?.name || "",
+        ownerName: profile?.display_name || business?.owner_name || user.name || "",
+        phone: profile?.phone || business?.phone || "",
       }} />
     </AuthLayout>
   );
