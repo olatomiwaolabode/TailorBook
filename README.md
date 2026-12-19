@@ -33,7 +33,8 @@ Set these values in `.env.local`:
 ## Neon setup
 
 1. Create a Neon project and database.
-2. Apply `neon/migrations/0001_initial.sql` with your Neon SQL editor or CLI.
+2. Run `npm run db:migrate` to apply the tracked SQL migrations. The runner
+   refuses to initialize an unknown non-empty public schema.
 3. Set `DATABASE_URL` and `BETTER_AUTH_SECRET` in every deployment environment.
 4. Set `NEXT_PUBLIC_SITE_URL` to that environment's exact canonical origin.
 5. Configure `RESEND_API_KEY` and `EMAIL_FROM` for production email delivery.
