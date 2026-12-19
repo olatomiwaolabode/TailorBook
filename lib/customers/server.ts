@@ -1,29 +1,28 @@
 import "server-only";
-import type { createClient } from "@/lib/supabase/server";
+import { createReadOnlyClient } from "@/lib/neon/client";
 import { resolveWorkspace } from "@/lib/auth/workspace";
 import type { CustomerActionState } from "@/lib/customers/validation";
-import { createClient as createSupabaseClient } from "@/lib/supabase/server";
+import { requireUser } from "@/lib/auth/session";
 
 export type CustomerActionContext = {
-  supabase: Awaited<ReturnType<typeof createClient>>;
+  supabase: Awaited<ReturnType<typeof createReadOnlyClient>>;
   businessId: string;
   userId: string;
 };
 
 export async function getCustomerActionContext(): Promise<CustomerActionContext | CustomerActionState> {
-  const supabase = await createSupabaseClient();
-  const { data, error } = await supabase.auth.getUser();
-  if (error) {
-    console.error("Customer action session check failed", { code: error.code });
-    return { status: "error", message: "Your session could not be verified. Please sign in again." };
+  let user;
+  try {
+    user = await requireUser();
+  } catch {
+    return { status: "error", message: "Sign in before managing customers." };
   }
-  if (!data.user) return { status: "error", message: "Sign in before managing customers." };
-
-  const workspace = await resolveWorkspace(supabase, data.user.id);
+  const supabase = await createReadOnlyClient();
+  const workspace = await resolveWorkspace(supabase, user.id);
   if (!workspace.businessId) {
     return { status: "error", message: workspace.error ?? "Your studio workspace could not be loaded." };
   }
-  return { supabase, businessId: workspace.businessId, userId: data.user.id };
+  return { supabase, businessId: workspace.businessId, userId: user.id };
 }
 
 export function isCustomerActionState(value: CustomerActionContext | CustomerActionState): value is CustomerActionState {

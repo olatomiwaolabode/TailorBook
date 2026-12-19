@@ -1,8 +1,7 @@
-import type { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/auth/session";
-import { createReadOnlyClient } from "@/lib/supabase/server";
+import { createReadOnlyClient } from "@/lib/neon/client";
 
-type WorkspaceClient = Awaited<ReturnType<typeof createClient>>;
+type WorkspaceClient = Awaited<ReturnType<typeof createReadOnlyClient>>;
 
 export async function resolveWorkspace(supabase: WorkspaceClient, userId: string) {
   const { data, error } = await supabase
