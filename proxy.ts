@@ -4,7 +4,7 @@ import { auth } from "@/lib/auth/server";
 const publicPaths = ["/login", "/register", "/verify-email", "/forgot-password", "/reset-password"];
 
 function isPublicPath(pathname: string) {
-  return publicPaths.includes(pathname) || pathname === "/api/auth";
+  return publicPaths.includes(pathname) || pathname.startsWith("/api/auth/");
 }
 
 export async function proxy(request: NextRequest) {
