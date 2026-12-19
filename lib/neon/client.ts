@@ -181,10 +181,12 @@ class QueryBuilder {
   }
   async single() {
     const result = await this.execute();
-    if (!result.error && result.data?.length !== 1) {
+    if (result.error) return { ...result, data: null };
+    const rows = Array.isArray(result.data) ? result.data : result.data === null ? [] : [result.data];
+    if (rows.length !== 1) {
       return { ...result, data: null, error: { code: "PGRST116", message: "Expected exactly one row.", name: "NotSingleRowError" } };
     }
-    return { ...result, data: result.data?.[0] ?? null };
+    return { ...result, data: rows[0] };
   }
 }
 

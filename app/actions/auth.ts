@@ -40,6 +40,7 @@ export async function registerAction(_previousState: AuthFormState, formData: Fo
         email: parsed.data.email,
         password: parsed.data.password,
         name: parsed.data.fullName,
+        callbackURL: "/onboarding",
       },
       headers: await headers(),
     });
@@ -47,30 +48,44 @@ export async function registerAction(_previousState: AuthFormState, formData: Fo
     if (!userId) return { status: "error", message: "We couldn’t complete registration. Check your details or try signing in." };
 
     const db = createClient();
-    await db.from("user_profiles").insert({
+    const profile = await db.from("user_profiles").insert({
       id: userId,
       display_name: parsed.data.fullName,
       phone: parsed.data.phone || null,
     });
+    if (profile.error) {
+      console.error("Registration profile creation failed", { code: profile.error.code });
+      return { status: "error", message: "Your account was created, but its profile could not be set up. Please contact support." };
+    }
     const business = await db.from("businesses").insert({
       name: parsed.data.businessName,
       owner_name: parsed.data.fullName,
       phone: parsed.data.phone || null,
       email: parsed.data.email,
     }).single();
-    if (business.error || !business.data) return { status: "error", message: "Your account was created, but the studio workspace could not be provisioned." };
+    if (business.error || !business.data) {
+      console.error("Registration workspace creation failed", { code: business.error?.code ?? "missing_business" });
+      return { status: "error", message: "Your account was created, but the studio workspace could not be provisioned. Please contact support." };
+    }
     const role = await db.from("roles").insert({
       business_id: business.data.id,
       name: "Owner",
       permissions: { owner: true },
     }).single();
-    if (role.error || !role.data) return { status: "error", message: "Your account was created, but permissions could not be provisioned." };
-    await db.from("business_memberships").insert({
+    if (role.error || !role.data) {
+      console.error("Registration owner role creation failed", { code: role.error?.code ?? "missing_role" });
+      return { status: "error", message: "Your account was created, but studio permissions could not be set up. Please contact support." };
+    }
+    const membership = await db.from("business_memberships").insert({
       business_id: business.data.id,
       user_id: userId,
       role_id: role.data.id,
       is_active: true,
     });
+    if (membership.error) {
+      console.error("Registration membership creation failed", { code: membership.error.code });
+      return { status: "error", message: "Your account was created, but the studio membership could not be set up. Please contact support." };
+    }
 
     if (result.user.emailVerified) redirectPath = "/onboarding";
   } catch (error) {
