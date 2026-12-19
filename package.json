@@ -1,0 +1,17 @@
+{
+  "name": "tailorbook",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "scripts": {
+    "dev:frontend": "npm run dev --workspace @tailorbook/frontend",
+    "dev:backend": "npm run dev --workspace @tailorbook/backend",
+    "build": "npm run build --workspace @tailorbook/frontend && npm run build --workspace @tailorbook/backend",
+    "lint": "npm run lint --workspace @tailorbook/frontend",
+    "test": "npm run test --workspace @tailorbook/frontend",
+    "db:migrate": "npm run db:migrate --workspace @tailorbook/frontend"
+  }
+}

@@ -1,6 +1,13 @@
 # TapeVault
 
-A workspace for tailoring studios to manage customers, measurements, orders and payments.
+A monorepo for tailoring studios to manage customers, measurements, orders and payments.
+
+## Structure
+
+- `frontend/`: Next.js application, server actions, database access, migrations, and tests.
+- `backend/`: standalone Fastify API service, currently providing `GET /health`.
+
+The existing business flows still run through Next.js server actions. The backend is an independent starting point and is not yet connected to those flows.
 
 ## Stack
 
@@ -18,11 +25,13 @@ data.
 
 ```bash
 npm install
-cp .env.example .env.local
-npm run dev
+cp frontend/.env.example frontend/.env.local
+npm run dev:frontend
 ```
 
-Set these values in `.env.local`:
+Run the API in a second terminal with `npm run dev:backend` (default: `http://localhost:4000`). The frontend runs at `http://localhost:3000`.
+
+Set these values in `frontend/.env.local`:
 
 - `DATABASE_URL`: your Neon PostgreSQL connection string.
 - `BETTER_AUTH_SECRET`: a long random secret used to sign sessions.
