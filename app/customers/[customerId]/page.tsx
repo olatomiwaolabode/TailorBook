@@ -161,7 +161,7 @@ export default async function CustomerProfilePage({
   }
 
   const garmentNames = new Map((garmentsResult.data ?? []).map((garment: any) => [garment.id, garment.name]));
-  const measurementFields = new Map((fieldsResult.data ?? []).map((field: any) => [field.id, field]));
+  const measurementFields = new Map<string, any>((fieldsResult.data ?? []).map((field: any) => [field.id, field]));
   const valuesByProfile = new Map<string, typeof measurementValues>();
   for (const measurement of measurementValues as any[]) {
     const records = valuesByProfile.get(measurement.profile_id) ?? [];
@@ -173,7 +173,7 @@ export default async function CustomerProfilePage({
     ? await supabase.storage.from("customer-assets").createSignedUrl(customer.avatar_path, 600)
     : null;
   if (signedAvatar?.error) console.error("Customer avatar URL could not be signed", { code: signedAvatar.error.name });
-  const styleWithUrls = await Promise.all(styles.map(async (style) => {
+  const styleWithUrls = await Promise.all(styles.map(async (style: any) => {
     if (!style.image_path) return { ...style, imageUrl: null };
     const { data, error } = await supabase.storage.from("customer-assets").createSignedUrl(style.image_path, 600);
     if (error) console.error("Style reference URL could not be signed", { code: error.name });
@@ -249,7 +249,7 @@ export default async function CustomerProfilePage({
   ].sort((a, b) => new Date(b.at).valueOf() - new Date(a.at).valueOf()).slice(0, 40);
 
   const whatsappUrl = customer.phone ? `https://wa.me/${customer.phone.replace(/\D/g, "")}` : null;
-  const completedOrders = orders.filter((order) => ["completed", "delivered"].includes(order.status.toLowerCase())).length;
+  const completedOrders = orders.filter((order: any) => ["completed", "delivered"].includes(order.status.toLowerCase())).length;
 
   return (
     <AppLayout>
@@ -328,7 +328,7 @@ export default async function CustomerProfilePage({
             {orders.length ? (
               <div className="customer-history-list">
                 {orders.map((order: any) => {
-                  const items = orderItems.filter((item) => item.order_id === order.id);
+                  const items = orderItems.filter((item: any) => item.order_id === order.id);
                   const garmentNamesForOrder = items.map((item: any) => item.garment_id ? garmentNames.get(item.garment_id) : null).filter(Boolean);
                   const description = [...garmentNamesForOrder, ...items.map((item: any) => item.description).filter(Boolean)].join(", ");
                   return (
