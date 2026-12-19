@@ -33,6 +33,7 @@ async function getOwnerBusinessId(userId: string) {
 export async function registerAction(_previousState: AuthFormState, formData: FormData): Promise<AuthFormState> {
   const parsed = registrationSchema.safeParse(formDataToObject(formData));
   if (!parsed.success) return validationState(parsed.error);
+  let redirectPath = "/verify-email?sent=1";
   try {
     const result = await auth.api.signUpEmail({
       body: {
@@ -71,12 +72,12 @@ export async function registerAction(_previousState: AuthFormState, formData: Fo
       is_active: true,
     });
 
-    if (result.user.emailVerified) redirect("/onboarding");
-    redirect("/verify-email?sent=1");
+    if (result.user.emailVerified) redirectPath = "/onboarding";
   } catch (error) {
     console.error("Better Auth registration failed", { error });
     return { status: "error", message: "We couldn’t complete registration. Check your details or try signing in." };
   }
+  redirect(redirectPath);
 }
 
 export async function loginAction(_previousState: AuthFormState, formData: FormData): Promise<AuthFormState> {
@@ -87,11 +88,11 @@ export async function loginAction(_previousState: AuthFormState, formData: FormD
       body: { email: parsed.data.email, password: parsed.data.password },
       headers: await headers(),
     });
-    redirect(safeNextPath(parsed.data.next));
   } catch (error) {
     console.error("Better Auth sign-in failed", { error });
     return { status: "error", message: "We couldn’t sign you in. Check your details and email verification, then try again." };
   }
+  redirect(safeNextPath(parsed.data.next));
 }
 
 export async function resendVerificationAction(_previousState: AuthFormState, formData: FormData): Promise<AuthFormState> {

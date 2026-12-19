@@ -28,6 +28,8 @@ Set these values in `.env.local`:
 - `BETTER_AUTH_SECRET`: a long random secret used to sign sessions.
 - `BETTER_AUTH_URL`: the canonical app origin used by Better Auth.
 - `NEXT_PUBLIC_SITE_URL`: the canonical app origin, such as `http://localhost:3000`.
+- `SERVER_ACTION_ALLOWED_ORIGINS`: optional comma-separated trusted origin hosts
+  for reverse proxies that send a different `Origin` and forwarded host.
 - `RESEND_API_KEY` and `EMAIL_FROM`: optional Resend configuration for verification and recovery emails.
 
 ## Neon setup
