@@ -183,7 +183,7 @@ export default async function CustomerProfilePage({
   const activities: ActivityItem[] = [
     { id: "customer-created", title: "Customer added", at: customer.created_at, kind: "customer" as const },
     ...(activitiesResult.data ?? [])
-      .filter((activity) => activity.action !== "created")
+      .filter((activity: any) => activity.action !== "created")
       .map((activity: any) => ({
         id: `customer-activity-${activity.id}`,
         title: activity.action === "updated" ? "Customer details updated" : "Customer activity",
