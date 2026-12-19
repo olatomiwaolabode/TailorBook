@@ -284,6 +284,73 @@ create table public.activity_logs (
   created_at timestamptz not null default now()
 );
 
+create unique index customers_business_id_id_key on public.customers (business_id, id);
+create unique index measurement_profiles_business_id_id_key on public.measurement_profiles (business_id, id);
+create unique index measurement_fields_business_id_id_key on public.measurement_field_definitions (business_id, id);
+create unique index garment_categories_business_id_id_key on public.garment_categories (business_id, id);
+create unique index garments_business_id_id_key on public.garments (business_id, id);
+create unique index roles_business_id_id_key on public.roles (business_id, id);
+create unique index orders_business_id_id_key on public.orders (business_id, id);
+create unique index inventory_items_business_id_id_key on public.inventory_items (business_id, id);
+
+alter table public.business_memberships
+  add constraint business_memberships_business_role_fkey
+  foreign key (business_id, role_id) references public.roles (business_id, id);
+alter table public.measurement_profiles
+  add constraint measurement_profiles_business_customer_fkey
+  foreign key (business_id, customer_id) references public.customers (business_id, id) on delete cascade;
+alter table public.measurement_values
+  add constraint measurement_values_business_profile_fkey
+    foreign key (business_id, profile_id) references public.measurement_profiles (business_id, id) on delete cascade,
+  add constraint measurement_values_business_field_fkey
+    foreign key (business_id, field_id) references public.measurement_field_definitions (business_id, id);
+alter table public.garments
+  add constraint garments_business_category_fkey
+  foreign key (business_id, category_id) references public.garment_categories (business_id, id);
+alter table public.orders
+  add constraint orders_business_customer_fkey
+  foreign key (business_id, customer_id) references public.customers (business_id, id);
+alter table public.order_items
+  add constraint order_items_business_order_fkey
+    foreign key (business_id, order_id) references public.orders (business_id, id) on delete cascade,
+  add constraint order_items_business_garment_fkey
+    foreign key (business_id, garment_id) references public.garments (business_id, id),
+  add constraint order_items_business_measurement_fkey
+    foreign key (business_id, measurement_profile_id) references public.measurement_profiles (business_id, id);
+alter table public.order_status_history
+  add constraint order_status_history_business_order_fkey
+    foreign key (business_id, order_id) references public.orders (business_id, id) on delete cascade,
+  add constraint order_status_history_business_user_fkey
+    foreign key (business_id, changed_by) references public.business_memberships (business_id, user_id);
+alter table public.fitting_appointments
+  add constraint fittings_business_order_fkey
+    foreign key (business_id, order_id) references public.orders (business_id, id),
+  add constraint fittings_business_customer_fkey
+    foreign key (business_id, customer_id) references public.customers (business_id, id),
+  add constraint fittings_business_assignee_fkey
+    foreign key (business_id, assigned_to) references public.business_memberships (business_id, user_id);
+alter table public.payments
+  add constraint payments_business_customer_fkey
+    foreign key (business_id, customer_id) references public.customers (business_id, id),
+  add constraint payments_business_order_fkey
+    foreign key (business_id, order_id) references public.orders (business_id, id),
+  add constraint payments_business_recorder_fkey
+    foreign key (business_id, recorded_by) references public.business_memberships (business_id, user_id);
+alter table public.expenses
+  add constraint expenses_business_creator_fkey
+  foreign key (business_id, created_by) references public.business_memberships (business_id, user_id);
+alter table public.inventory_movements
+  add constraint inventory_movements_business_item_fkey
+    foreign key (business_id, item_id) references public.inventory_items (business_id, id) on delete cascade,
+  add constraint inventory_movements_business_creator_fkey
+    foreign key (business_id, created_by) references public.business_memberships (business_id, user_id);
+alter table public.notifications
+  add constraint notifications_business_user_fkey
+  foreign key (business_id, user_id) references public.business_memberships (business_id, user_id);
+alter table public.activity_logs
+  add constraint activity_business_user_fkey
+  foreign key (business_id, user_id) references public.business_memberships (business_id, user_id);
+
 create index customers_business_name_idx on public.customers (business_id, full_name);
 create index customers_business_phone_idx on public.customers (business_id, phone);
 create index orders_business_status_idx on public.orders (business_id, status);
@@ -425,6 +492,47 @@ create table if not exists public.customer_style_entries (
 create table if not exists public.customer_assets (
   path text primary key, content_type text not null, data bytea not null, created_at timestamptz not null default now()
 );
+
+create or replace function public.seed_measurement_fields()
+returns trigger
+language plpgsql
+as $$
+begin
+  insert into public.measurement_field_definitions (business_id, name, category, sort_order)
+  values
+    (new.id, 'Neck', 'Upper body', 10),
+    (new.id, 'Shoulder', 'Upper body', 20),
+    (new.id, 'Chest', 'Upper body', 30),
+    (new.id, 'Bust', 'Upper body', 40),
+    (new.id, 'Underbust', 'Upper body', 50),
+    (new.id, 'Waist', 'Upper body', 60),
+    (new.id, 'Sleeve length', 'Upper body', 70),
+    (new.id, 'Blouse length', 'Upper body', 80),
+    (new.id, 'Shirt length', 'Upper body', 90),
+    (new.id, 'Hip', 'Lower body', 10),
+    (new.id, 'Thigh', 'Lower body', 20),
+    (new.id, 'Knee', 'Lower body', 30),
+    (new.id, 'Calf', 'Lower body', 40),
+    (new.id, 'Ankle', 'Lower body', 50),
+    (new.id, 'Trouser length', 'Lower body', 60),
+    (new.id, 'Inseam', 'Lower body', 70),
+    (new.id, 'Rise', 'Lower body', 80),
+    (new.id, 'Agbada length', 'Traditional clothing', 10),
+    (new.id, 'Kaftan length', 'Traditional clothing', 20),
+    (new.id, 'Senator wear length', 'Traditional clothing', 30),
+    (new.id, 'Buba length', 'Traditional clothing', 40),
+    (new.id, 'Iro length', 'Traditional clothing', 50),
+    (new.id, 'Wrapper length', 'Traditional clothing', 60),
+    (new.id, 'Gown length', 'Traditional clothing', 70),
+    (new.id, 'Cap measurement', 'Traditional clothing', 80)
+  on conflict (business_id, name) do nothing;
+  return new;
+end;
+$$;
+
+create trigger businesses_seed_measurement_fields
+  after insert on public.businesses
+  for each row execute function public.seed_measurement_fields();
 
 create or replace view public.customer_directory as
 with order_summary as (
