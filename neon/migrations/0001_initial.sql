@@ -1,5 +1,51 @@
 create extension if not exists pgcrypto;
 
+create table public."user" (
+  id uuid primary key,
+  name text not null,
+  email text not null unique,
+  "emailVerified" boolean not null default false,
+  image text,
+  "createdAt" timestamptz not null,
+  "updatedAt" timestamptz not null
+);
+
+create table public.session (
+  id uuid primary key,
+  "expiresAt" timestamptz not null,
+  token text not null unique,
+  "createdAt" timestamptz not null,
+  "updatedAt" timestamptz not null,
+  "ipAddress" text,
+  "userAgent" text,
+  "userId" uuid not null references public."user"(id) on delete cascade
+);
+
+create table public.account (
+  id uuid primary key,
+  "accountId" text not null,
+  "providerId" text not null,
+  "userId" uuid not null references public."user"(id) on delete cascade,
+  "accessToken" text,
+  "refreshToken" text,
+  "idToken" text,
+  "accessTokenExpiresAt" timestamptz,
+  "refreshTokenExpiresAt" timestamptz,
+  scope text,
+  password text,
+  "createdAt" timestamptz not null,
+  "updatedAt" timestamptz not null
+);
+
+create table public.verification (
+  id uuid primary key,
+  identifier text not null,
+  value text not null,
+  "expiresAt" timestamptz not null,
+  "createdAt" timestamptz,
+  "updatedAt" timestamptz
+);
+
 create table public.businesses (
   id uuid primary key default gen_random_uuid(),
   name text not null,
