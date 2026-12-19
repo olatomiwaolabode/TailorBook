@@ -67,6 +67,8 @@ export async function createCustomerOrderAction(
   if (isCustomerActionState(context)) return context;
 
   const { data: orderId, error } = await context.supabase.rpc("create_customer_order", {
+    p_business_id: context.businessId,
+    p_created_by: context.userId,
     p_customer_id: parsed.data.customerId,
     p_description: parsed.data.description,
     p_quantity: parsed.data.quantity,
@@ -125,6 +127,8 @@ export async function createMeasurementSessionAction(
   if (isCustomerActionState(context)) return context;
 
   const { data: profileId, error } = await context.supabase.rpc("create_measurement_session", {
+    p_business_id: context.businessId,
+    p_created_by: context.userId,
     p_customer_id: parsed.data.customerId,
     p_name: parsed.data.name,
     p_garment_type: parsed.data.garmentType,

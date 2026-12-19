@@ -3,8 +3,12 @@ import { getCurrentWorkspace } from "@/lib/auth/workspace";
 import { dashboardSnapshotSchema, type DashboardPeriod } from "@/lib/dashboard/schema";
 
 export async function getDashboardSnapshot(period: DashboardPeriod) {
-  const { supabase } = await getCurrentWorkspace();
-  const { data, error } = await supabase.rpc("get_dashboard_snapshot", { p_period: period });
+  const { supabase, businessId, user } = await getCurrentWorkspace();
+  const { data, error } = await supabase.rpc("get_dashboard_snapshot", {
+    p_period: period,
+    p_business_id: businessId,
+    p_user_id: user.id,
+  });
 
   if (error || !data) {
     console.error("Dashboard data query failed", { code: error?.code });
