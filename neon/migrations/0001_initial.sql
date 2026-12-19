@@ -401,3 +401,66 @@ create index measurements_business_customer_taken_idx
   on public.measurement_profiles (business_id, customer_id, taken_at desc);
 create index activity_business_entity_created_idx
   on public.activity_logs (business_id, entity_type, entity_id, created_at desc);
+
+alter table public.user_profiles add column if not exists phone text;
+alter table public.businesses add column if not exists onboarding_completed_at timestamptz;
+alter table public.customers add column if not exists preferred_contact_method text not null default 'whatsapp';
+alter table public.customers add column if not exists avatar_path text;
+
+create table if not exists public.customer_notes (
+  id uuid primary key default gen_random_uuid(), business_id uuid not null references public.businesses(id) on delete cascade,
+  customer_id uuid not null references public.customers(id) on delete cascade, created_by uuid not null references public.user_profiles(id),
+  content text not null, created_at timestamptz not null default now()
+);
+create table if not exists public.customer_reminders (
+  id uuid primary key default gen_random_uuid(), business_id uuid not null references public.businesses(id) on delete cascade,
+  customer_id uuid not null references public.customers(id) on delete cascade, created_by uuid not null references public.user_profiles(id),
+  reminder_type text not null, title text not null, note text, due_at timestamptz not null, completed_at timestamptz, created_at timestamptz not null default now()
+);
+create table if not exists public.customer_style_entries (
+  id uuid primary key default gen_random_uuid(), business_id uuid not null references public.businesses(id) on delete cascade,
+  customer_id uuid not null references public.customers(id) on delete cascade, created_by uuid not null references public.user_profiles(id),
+  category text not null, title text not null, description text, image_path text, created_at timestamptz not null default now()
+);
+create table if not exists public.customer_assets (
+  path text primary key, content_type text not null, data bytea not null, created_at timestamptz not null default now()
+);
+
+create or replace view public.customer_directory as
+with order_summary as (
+  select business_id, customer_id, count(*)::bigint order_count,
+    count(*) filter (where lower(status) not in ('completed','delivered','cancelled','canceled'))::bigint active_order_count,
+    sum(greatest(0,total_minor+additional_charges_minor-discount_minor))::bigint billed_minor,
+    max(order_date)::timestamptz last_order_at,
+    max(greatest(created_at,updated_at)) last_order_activity_at
+  from public.orders group by business_id, customer_id
+), payment_summary as (
+  select business_id, customer_id,
+    sum(amount_minor) filter (where lower(status) not in ('void','voided','cancelled','canceled','failed'))::bigint paid_minor,
+    max(greatest(created_at,paid_at)) last_payment_at
+  from public.payments group by business_id, customer_id
+), measurement_summary as (
+  select business_id, customer_id, max(taken_at) last_measurement_at from public.measurement_profiles group by business_id, customer_id
+), note_summary as (
+  select business_id, customer_id, max(created_at) last_note_at from public.customer_notes group by business_id, customer_id
+), event_summary as (
+  select business_id, entity_id customer_id, max(created_at) last_event_at from public.activity_logs where entity_type='customer' group by business_id, entity_id
+)
+select c.id,c.business_id,c.customer_number,c.full_name,c.phone,c.alternative_phone,c.email,c.gender,c.date_of_birth,c.address,c.state,c.city,c.notes,c.preferred_contact_method,c.avatar_path,c.is_archived,c.created_at,c.updated_at,
+ coalesce(o.order_count,0)::bigint order_count,
+ coalesce(o.active_order_count,0)::bigint active_order_count,
+ coalesce(p.paid_minor,0)::bigint total_spent_minor,
+ greatest(0,coalesce(o.billed_minor,0)-coalesce(p.paid_minor,0))::bigint outstanding_balance_minor,
+ o.last_order_at,
+ greatest(c.created_at,c.updated_at,coalesce(o.last_order_activity_at,c.created_at),coalesce(p.last_payment_at,c.created_at),coalesce(m.last_measurement_at,c.created_at),coalesce(n.last_note_at,c.created_at),coalesce(a.last_event_at,c.created_at)) last_activity_at
+from public.customers c
+left join order_summary o on o.business_id=c.business_id and o.customer_id=c.id
+left join payment_summary p on p.business_id=c.business_id and p.customer_id=c.id
+left join measurement_summary m on m.business_id=c.business_id and m.customer_id=c.id
+left join note_summary n on n.business_id=c.business_id and n.customer_id=c.id
+left join event_summary a on a.business_id=c.business_id and a.customer_id=c.id;
+
+create index if not exists customers_business_created_idx on public.customers(business_id,created_at desc);
+create index if not exists orders_business_customer_created_idx on public.orders(business_id,customer_id,created_at desc);
+create index if not exists payments_business_customer_paid_idx on public.payments(business_id,customer_id,paid_at desc);
+create index if not exists customer_notes_business_customer_created_idx on public.customer_notes(business_id,customer_id,created_at desc);
